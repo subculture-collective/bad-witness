@@ -7,8 +7,8 @@ import {
 
 const players = (count: number) => Array.from({ length: count }, (_, i) => `p${i + 1}`);
 
-function everyCase(check: (dealt: Case, ids: string[]) => void): void {
-  fc.assert(
+function everyCase(check: (dealt: Case, ids: string[]) => void): Promise<void> {
+  return fc.assert(
     fc.property(fc.string(), fc.integer({ min: MIN_PLAYERS, max: MAX_PLAYERS }), (seed, count) => {
       const ids = players(count);
       check(dealCase(seed, ids), ids);
@@ -18,8 +18,8 @@ function everyCase(check: (dealt: Case, ids: string[]) => void): void {
 }
 
 describe("dealing a case", () => {
-  it("gives the truth more innocent witnesses than any false version", () => {
-    everyCase((dealt, ids) => {
+  it("gives the truth more innocent witnesses than any false version", async () => {
+    await everyCase((dealt, ids) => {
       const innocents = ids.filter((id) => id !== dealt.accomplice);
       for (const { fact } of dealt.questions) {
         const misled = innocents.filter((id) => sceneFor(dealt, id)[fact] !== dealt.truth[fact]).length;
@@ -29,8 +29,8 @@ describe("dealing a case", () => {
     });
   });
 
-  it("gives every innocent player one or two wrong details, all asked about", () => {
-    everyCase((dealt, ids) => {
+  it("gives every innocent player one or two wrong details, all asked about", async () => {
+    await everyCase((dealt, ids) => {
       const asked = dealt.questions.map((q) => q.fact);
       for (const id of ids.filter((p) => p !== dealt.accomplice)) {
         const scene = sceneFor(dealt, id);
@@ -42,12 +42,12 @@ describe("dealing a case", () => {
     });
   });
 
-  it("shows the accomplice the true crime", () => {
-    everyCase((dealt) => expect(sceneFor(dealt, dealt.accomplice)).toEqual(dealt.truth));
+  it("shows the accomplice the true crime", async () => {
+    await everyCase((dealt) => expect(sceneFor(dealt, dealt.accomplice)).toEqual(dealt.truth));
   });
 
-  it("puts a false version in play for exactly the contested questions", () => {
-    everyCase((dealt, ids) => {
+  it("puts a false version in play for exactly the contested questions", async () => {
+    await everyCase((dealt, ids) => {
       const contested = Object.keys(dealt.falseVersions);
       expect(contested).toHaveLength(CONTESTED_COUNT);
       for (const fact of contested) {
@@ -56,8 +56,8 @@ describe("dealing a case", () => {
     });
   });
 
-  it("offers the truth and the false version without marking either", () => {
-    everyCase((dealt) => {
+  it("offers the truth and the false version without marking either", async () => {
+    await everyCase((dealt) => {
       expect(dealt.questions).toHaveLength(QUESTION_COUNT);
       for (const { fact, options, ...rest } of dealt.questions) {
         expect(new Set(options).size).toBe(options.length);
@@ -70,8 +70,8 @@ describe("dealing a case", () => {
     });
   });
 
-  it("never shows a player two characters of the same animal", () => {
-    everyCase((dealt, ids) => {
+  it("never shows a player two characters of the same animal", async () => {
+    await everyCase((dealt, ids) => {
       for (const id of ids) {
         const scene = sceneFor(dealt, id);
         const animals = FACT_IDS.filter((fact) => factOf(fact).distinct === "animal").map((fact) => scene[fact]);

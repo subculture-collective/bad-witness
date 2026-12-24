@@ -14,15 +14,15 @@ function secretStates(seed: string, count: number): Room[] {
   return [role, watch, report, picked, accuse, { ...accuse, accusations: { p1: "p2" } }];
 }
 
-const everyRound = (check: (room: Room) => void) =>
+const everyRound = (check: (room: Room) => void): Promise<void> =>
   fc.assert(
     fc.property(fc.string(), fc.integer({ min: 4, max: 8 }), (seed, count) => secretStates(seed, count).forEach(check)),
     { numRuns: 300 },
   );
 
 describe("what may leave the server before the replay", () => {
-  it("shows an innocent player exactly what they would see if their version were true", () => {
-    everyRound((room) => {
+  it("shows an innocent player exactly what they would see if their version were true", async () => {
+    await everyRound((room) => {
       const dealt = room.dealt!;
       for (const id of room.roundPlayers.filter((p) => p !== dealt.accomplice)) {
         const other = room.roundPlayers.find((p) => p !== id && p !== dealt.accomplice)!;
@@ -42,15 +42,15 @@ describe("what may leave the server before the replay", () => {
     });
   });
 
-  it("shows the stage nothing that depends on the case beyond the questions", () => {
-    everyRound((room) => {
+  it("shows the stage nothing that depends on the case beyond the questions", async () => {
+    await everyRound((room) => {
       const swapped = { ...dealCase("unrelated", room.roundPlayers), questions: room.dealt!.questions };
       expect(viewFor(room, { kind: "stage" })).toEqual(viewFor({ ...room, dealt: swapped }, { kind: "stage" }));
     });
   });
 
-  it("holds the questions back until the crime is over", () => {
-    everyRound((room) => {
+  it("holds the questions back until the crime is over", async () => {
+    await everyRound((room) => {
       const early = room.phase === "role" || room.phase === "watch";
       for (const audience of [{ kind: "stage" } as const, { kind: "player", id: room.dealt!.accomplice } as const]) {
         expect(viewFor(room, audience).questions.length).toBe(early ? 0 : 6);
@@ -58,8 +58,8 @@ describe("what may leave the server before the replay", () => {
     });
   });
 
-  it("sends a scene only while the crime plays", () => {
-    everyRound((room) => {
+  it("sends a scene only while the crime plays", async () => {
+    await everyRound((room) => {
       for (const id of room.roundPlayers) {
         expect(viewFor(room, { kind: "player", id }).me!.scene !== null).toBe(room.phase === "watch");
       }
@@ -68,8 +68,8 @@ describe("what may leave the server before the replay", () => {
 });
 
 describe("the accomplice's case file", () => {
-  it("lists true and false answers during the report, without names", () => {
-    everyRound((room) => {
+  it("lists true and false answers during the report, without names", async () => {
+    await everyRound((room) => {
       const { accomplice, truth, falseVersions } = room.dealt!;
       const file = viewFor(room, { kind: "player", id: accomplice }).me!.caseFile;
       if (room.phase !== "report") return expect(file).toBeNull();
