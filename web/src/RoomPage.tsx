@@ -1,0 +1,294 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { renderSVG } from "uqr";
+import {
+  COLORS, FACT_IDS, FACTS, MAX_PLAYERS, MIN_PLAYERS,
+  type ClientMessage, type Me, type Question, type Replay, type Scene, type View,
+} from "@bad-witness/game";
+import { Crime, CRIME_MS, FRAME_MS } from "./art/Crime.tsx";
+import { paper } from "./art/palette.ts";
+import { useRoom, useTicking, type RoomLink } from "./connection.ts";
+
+type Send = (message: ClientMessage) => void;
+const isColor = (value: string) => (COLORS as readonly string[]).includes(value);
+const nameIn = (view: View, id: string) => view.players.find((p) => p.id === id)?.name ?? "Someone who left";
+
+export function RoomPage({ code, kind }: { code: string; kind: "play" | "stage" }) {
+  const link = useRoom(code, kind);
+  const { view, status } = link;
+  if (status === "missing") {
+    return (
+      <main className="page center">
+        <h1>No room called {code}</h1>
+        <p>Rooms are cleared a week after they were last used.</p>
+        <a className="button" href="/">Back to the start</a>
+      </main>
+    );
+  }
+  if (!view) return <main className="page center"><p>Opening room {code}…</p></main>;
+  return (
+    <div className={kind}>
+      {status === "lost" && <p className="banner" role="status">Connection lost. Getting you back in…</p>}
+      {link.notice && <p className="banner" role="alert">{link.notice}</p>}
+      <Phase code={code} link={link} view={view} stage={kind === "stage"} />
+    </div>
+  );
+}
+
+function Phase({ code, link, view, stage }: { code: string; link: RoomLink; view: View; stage: boolean }) {
+  const { send, serverNow } = link;
+  const me = view.me;
+  const inRound = me !== null && view.roundPlayers.includes(me.id);
+
+  if (!stage && !me) return <Join code={code} view={view} send={send} />;
+  if (view.phase === "lobby") return <Lobby code={code} view={view} connected={link.connected} send={send} stage={stage} />;
+  if (view.phase === "replay" && view.replay) {
+    return <ReplayScreen view={view} replay={view.replay} send={send} stage={stage} />;
+  }
+  if (!stage && !inRound) {
+    return <main className="page center"><h1>A round is running</h1><p>You are in the next one.</p></main>;
+  }
+  const clock = view.deadline === null ? null : <Timer deadline={view.deadline} serverNow={serverNow} />;
+  switch (view.phase) {
+    case "role":
+      return (
+        <main className="page center">
+          {clock}
+          <h1>A crime is about to happen</h1>
+          <p>It plays once. Watch everything, because you will not be told what matters.</p>
+          <p className="turn-phone">Turn your phone sideways.</p>
+          {me && <Secret me={me} view={view} />}
+        </main>
+      );
+    case "watch":
+      if (stage || !me?.scene || view.startedAt === null) {
+        return <main className="page center curtain">{clock}<h1>The witnesses are watching</h1><p>You will see the crime when the round ends.</p></main>;
+      }
+      return <Watch scene={me.scene} startedAt={view.startedAt} serverNow={serverNow} />;
+    case "report":
+      return (
+        <main className="page report">
+          <header className="bar"><h1>Police report</h1>{clock}</header>
+          <p className="hint">Agree on what happened. The most popular answer is filed, and a tie counts as wrong.</p>
+          <div className="questions">
+            {view.questions.map((q, i) => <QuestionCard key={q.fact} number={i + 1} question={q} view={view} send={me ? send : null} />)}
+          </div>
+          {me && <Secret me={me} view={view} docked />}
+        </main>
+      );
+    default:
+      return (
+        <main className="page accuse">
+          <header className="bar"><h1>Who is the accomplice?</h1>{clock}</header>
+          <p className="hint">{view.voted.length} of {view.roundPlayers.length} have voted. The round ends when everyone has.</p>
+          <div className="suspects">
+            {view.roundPlayers.map((id) => {
+              const content = <><span className="suspect-name">{nameIn(view, id)}</span><span className="small">{view.voted.includes(id) ? "Has voted" : "Thinking"}</span></>;
+              return me
+                ? <button key={id} className="suspect" disabled={id === me.id} aria-pressed={me.accused === id} onClick={() => send({ t: "accuse", target: id })}>{content}</button>
+                : <div key={id} className="suspect">{content}</div>;
+            })}
+          </div>
+        </main>
+      );
+  }
+}
+
+function Join({ code, view, send }: { code: string; view: View; send: Send }) {
+  const [name, setName] = useState("");
+  const running = view.phase !== "lobby" && view.phase !== "replay";
+  const full = view.players.length >= MAX_PLAYERS;
+  const submit = (event: FormEvent) => { event.preventDefault(); send({ t: "join", name }); };
+  return (
+    <main className="page center">
+      <p className="small">Room {code}</p>
+      <h1>Who are you?</h1>
+      <form className="row" onSubmit={submit}>
+        <input aria-label="Your name" value={name} maxLength={20} autoFocus autoComplete="nickname" onChange={(e) => setName(e.target.value)} />
+        <button disabled={!name.trim() || running || full}>Join</button>
+      </form>
+      {running && <p>A round is running. You can join when it ends.</p>}
+      {full && <p>This room is full.</p>}
+      {view.players.length > 0 && <p className="small">Already here: {view.players.map((p) => p.name).join(", ")}</p>}
+    </main>
+  );
+}
+
+function Lobby({ code, view, connected, send, stage }: { code: string; view: View; connected: string[]; send: Send; stage: boolean }) {
+  const url = `${location.origin}/r/${code}`;
+  const qr = useMemo(() => renderSVG(url, { border: 2 }), [url]);
+  const missing = MIN_PLAYERS - view.players.length;
+  return (
+    <main className="page lobby">
+      <section className="invite">
+        <div className="qr" role="img" aria-label={`QR code for ${url}`} dangerouslySetInnerHTML={{ __html: qr }} />
+        <div>
+          <p className="small">Join at {location.host}</p>
+          <h1 className="code">{code}</h1>
+          {!stage && <><CopyButton text={url} label="Copy invite link" /><CopyButton text={`${url}/stage`} label="Copy OBS link" quiet /><p className="small">Streaming? Show the OBS page and play on a screen your viewers cannot see.</p></>}
+        </div>
+      </section>
+      <section>
+        <h2>Witnesses ({view.players.length} of {MAX_PLAYERS})</h2>
+        <ul className="players">
+          {view.players.map((p) => <li key={p.id} className={connected.includes(p.id) ? "" : "away"}>{p.name}{p.id === view.me?.id && " (you)"}{!connected.includes(p.id) && " (away)"}</li>)}
+        </ul>
+        {!stage && (
+          <div className="row">
+            <button className="big" disabled={missing > 0} onClick={() => send({ t: "start" })}>Start the crime</button>
+            <button className="quiet" onClick={() => send({ t: "leave" })}>Leave</button>
+          </div>
+        )}
+        {missing > 0 && <p>{missing} more {missing === 1 ? "player" : "players"} needed.</p>}
+      </section>
+      <section>
+        <h2>How it works</h2>
+        <ol className="rules">
+          <li>Everyone watches the same crime once.</li>
+          <li>Every honest witness remembers one or two things wrong. You will not know which.</li>
+          <li>One of you is the accomplice. They saw everything correctly, and they are lying.</li>
+          <li>Fill in the police report together, then vote for the accomplice.</li>
+          <li>The accomplice wins if at least two answers are wrong and they escape the vote.</li>
+        </ol>
+      </section>
+    </main>
+  );
+}
+
+function CopyButton({ text, label, quiet = false }: { text: string; label: string; quiet?: boolean }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => navigator.clipboard.writeText(text).then(
+    () => { setCopied(true); setTimeout(() => setCopied(false), 1_500); },
+    () => window.prompt("Copy this link:", text),
+  );
+  return <button className={quiet ? "quiet" : ""} onClick={copy}>{copied ? "Copied" : label}</button>;
+}
+
+function Timer({ deadline, serverNow }: { deadline: number; serverNow: () => number }) {
+  const left = useTicking(useCallback(() => Math.max(0, Math.ceil((deadline - serverNow()) / 1_000)), [deadline, serverNow]), 200);
+  return <p className={`timer ${left <= 10 ? "late" : ""}`} role="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</p>;
+}
+
+function Watch({ scene, startedAt, serverNow }: { scene: Scene; startedAt: number; serverNow: () => number }) {
+  const t = useTicking(useCallback(() => serverNow() - startedAt, [serverNow, startedAt]), FRAME_MS);
+  return <main className="watch"><Crime scene={scene} t={Math.min(t, CRIME_MS)} /></main>;
+}
+
+/**
+ * Everyone has this button and it always looks the same, so using it gives
+ * nothing away. It shows only while held, to keep it off streams.
+ */
+function Secret({ me, view, docked = false }: { me: Me; view: View; docked?: boolean }) {
+  const [held, setHeld] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!held) return;
+    const release = () => setHeld(false);
+    const events = ["pointerup", "pointercancel", "blur", "keyup"] as const;
+    events.forEach((name) => window.addEventListener(name, release));
+    return () => events.forEach((name) => window.removeEventListener(name, release));
+  }, [held]);
+  const text = (fact: string) => view.questions.find((q) => q.fact === fact)?.text;
+  return (
+    <div className={`secret ${docked ? "docked" : ""}`}>
+      {held && (
+        <div className="secret-card">
+          {me.role === "accomplice" ? (
+            <>
+              <h2>You are the accomplice</h2>
+              {me.caseFile ? (
+                <dl>{me.caseFile.map(({ fact, truth, falseVersion }) => (
+                  <div key={fact}><dt>{text(fact)}</dt><dd>True: <b>{truth}</b>{falseVersion ? <>. Someone saw: <b>{falseVersion}</b></> : ". Everyone saw this."}</dd></div>
+                ))}</dl>
+              ) : <p>You will see what really happened. Get two answers filed wrong, and do not get caught.</p>}
+            </>
+          ) : (
+            <><h2>You are an honest witness</h2><p>One or two things you saw were not what happened. Get the report right and find the accomplice.</p></>
+          )}
+        </div>
+      )}
+      <button ref={button} className="hold" onPointerDown={() => setHeld(true)} onContextMenu={(e) => e.preventDefault()} onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") setHeld(true); }}>
+        Hold to see your secret
+      </button>
+    </div>
+  );
+}
+
+function Answer({ value }: { value: string }) {
+  return <>{isColor(value) && <span className="swatch" style={{ background: paper(value) }} />}{value}</>;
+}
+
+function QuestionCard({ number, question, view, send }: { number: number; question: Question; view: View; send: Send | null }) {
+  const { fact, text, options } = question;
+  const mine = view.me ? view.picks[view.me.id]?.[fact] : undefined;
+  return (
+    <section className="question" aria-label={`Question ${number}`}>
+      <h2>{text}</h2>
+      <div className="options">
+        {options.map((option) => {
+          const backers = view.roundPlayers.filter((id) => view.picks[id]?.[fact] === option);
+          const content: ReactNode = <><span className="answer"><Answer value={option} /></span><span className="backers">{backers.map((id) => <span key={id}>{nameIn(view, id)}</span>)}</span></>;
+          return send
+            ? <button key={option} className="option" aria-pressed={mine === option} onClick={() => send({ t: "pick", fact, option })}>{content}</button>
+            : <div key={option} className="option">{content}</div>;
+        })}
+      </div>
+    </section>
+  );
+}
+
+const REPLAY_LOOP_MS = CRIME_MS + 1_500;
+const pageNow = () => performance.now();
+
+function ReplayScreen({ view, replay, send, stage }: { view: View; replay: Replay; send: Send; stage: boolean }) {
+  const { result, accomplice, truth, scenes, accusations } = replay;
+  const witnesses = view.roundPlayers.filter((id) => id !== accomplice);
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [start] = useState(pageNow);
+  const t = useTicking(pageNow, FRAME_MS) - start;
+  // Without a choice, show each witness's version in turn.
+  const shown = chosen ?? witnesses[Math.floor(t / REPLAY_LOOP_MS) % witnesses.length]!;
+  const time = Math.min(CRIME_MS, Math.max(0, t) % REPLAY_LOOP_MS);
+  const scene = scenes[shown] ?? truth;
+  const wrongFacts = FACT_IDS.filter((fact) => scene[fact] !== truth[fact]);
+  const caught = result.mostAccused === accomplice;
+
+  return (
+    <main className="page replay">
+      <header>
+        <h1>{result.winner === "accomplice" ? "The accomplice got away with it" : "The witnesses win"}</h1>
+        <p>
+          <b>{nameIn(view, accomplice)}</b> was the accomplice, and {caught ? "you caught them" : result.mostAccused ? <>you accused <b>{nameIn(view, result.mostAccused)}</b></> : "you could not agree on who to accuse"}. {result.wrong === 0 ? "Every answer was right." : `${result.wrong} of ${view.questions.length} answers were wrong.`}
+        </p>
+      </header>
+      <div className="versions">
+        <figure><Crime scene={truth} t={time} /><figcaption>What really happened</figcaption></figure>
+        <figure><Crime scene={scene} t={time} /><figcaption>What {nameIn(view, shown)} saw</figcaption></figure>
+      </div>
+      <div className="row wrap" role="group" aria-label="Whose version to show">
+        {witnesses.map((id) => <button key={id} className="quiet" aria-pressed={shown === id} onClick={() => setChosen(id)}>{nameIn(view, id)}</button>)}
+      </div>
+      <ul className="mistakes">
+        {wrongFacts.map((fact) => <li key={fact}>{FACTS[fact].question} {nameIn(view, shown)} saw <b><Answer value={scene[fact]} /></b>. It was <b><Answer value={truth[fact]} /></b>.</li>)}
+      </ul>
+      <ul className="filed" aria-label="The report you filed">
+        {view.questions.map(({ fact, text }) => {
+          const filed = result.filed[fact];
+          const right = filed === truth[fact];
+          return (
+            <li key={fact} className={right ? "right" : "wrong"}>
+              <span className="small">{text}</span>
+              <span>{right ? "✓ " : "✗ "}<b>{filed ? <Answer value={filed} /> : "No agreement"}</b>{!right && <>, but it was <b><Answer value={truth[fact]} /></b></>}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="small votes">{Object.entries(accusations).map(([from, to]) => `${nameIn(view, from)} accused ${nameIn(view, to)}`).join(". ")}</p>
+      {!stage && (
+        <div className="row">
+          <button className="big" disabled={view.players.length < MIN_PLAYERS} onClick={() => send({ t: "start" })}>Another crime</button>
+          <button className="quiet" onClick={() => send({ t: "leave" })}>Leave</button>
+        </div>
+      )}
+    </main>
+  );
+}

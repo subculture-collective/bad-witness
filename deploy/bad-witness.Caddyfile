@@ -1,0 +1,6 @@
+# Bad Witness (container on Almaz, network projects). Cloudflare terminates TLS.
+http://badwitness.subcult.tv {
+	encode zstd gzip
+	header -Server
+	reverse_proxy bad-witness:8080
+}

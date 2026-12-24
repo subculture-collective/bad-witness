@@ -1,0 +1,50 @@
+# Runs on Almaz in /srv/apps/bad-witness. deploy.sh puts it there and writes .env.
+name: bad-witness
+x-common: &common
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  labels:
+    com.centurylinklabs.watchtower.enable: "false"
+  logging:
+    driver: json-file
+    options: { max-size: 5m, max-file: "3" }
+services:
+  web:
+    <<: *common
+    image: bad-witness:${TAG:?}
+    container_name: bad-witness
+    read_only: true
+    cap_drop: [ALL]
+    tmpfs: [/tmp]
+    cpus: 1
+    mem_limit: 384m
+    pids_limit: 100
+    environment:
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:?}@bad-witness-db:5432/badwitness
+      CLIENT_IP_HEADER: CF-Connecting-IP
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [projects, data]
+  # Only the server above can reach the database, and it can reach nothing.
+  db:
+    <<: *common
+    image: postgres:18-alpine
+    container_name: bad-witness-db
+    mem_limit: 256m
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: badwitness
+    volumes: ["db:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -h 127.0.0.1 -U postgres -d badwitness"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [data]
+volumes:
+  db:
+networks:
+  projects:
+    external: true
+  data:
+    internal: true

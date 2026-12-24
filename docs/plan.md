@@ -1,6 +1,6 @@
 # Bad Witness: build plan
 
-Status: agreed direction, 2026-12-24. Rules marked *tune* are starting values to
+Status: steps 1 to 6 built, 2026-12-24. The playtest is next. Rules marked *tune* are starting values to
 adjust after the playtest.
 
 ## Goal
@@ -102,7 +102,8 @@ friends and has to be revisited before public matchmaking.
    above at every player count.
 2. Round rules as a pure state machine.
 3. Server: journal, WebSocket, reconnecting, restart recovery.
-4. Scene renderer and one location, then a second before the playtest.
+4. Scene renderer and one location. A second one follows if players start to
+   learn the first.
 5. Player screens for phone and computer, and the stage page.
 6. Full-round browser test with six players.
 7. Deploy to `badwitness.subcult.tv`.
