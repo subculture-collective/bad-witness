@@ -26,11 +26,11 @@ export function RoomPage({ code, kind }: { code: string; kind: "play" | "stage" 
   }
   if (!view) return <main className="page center"><p>Opening room {code}…</p></main>;
   return (
-    <>
+    <div className={kind}>
       {status === "lost" && <p className="banner" role="status">Connection lost. Getting you back in…</p>}
       {link.notice && <p className="banner" role="alert">{link.notice}</p>}
       <Phase code={code} link={link} view={view} stage={kind === "stage"} />
-    </>
+    </div>
   );
 }
 
@@ -124,7 +124,7 @@ function Lobby({ code, view, connected, send, stage }: { code: string; view: Vie
         <div>
           <p className="small">Join at {location.host}</p>
           <h1 className="code">{code}</h1>
-          {!stage && <><CopyButton text={url} label="Copy invite link" /><CopyButton text={`${url}/stage`} label="Copy OBS link" quiet /></>}
+          {!stage && <><CopyButton text={url} label="Copy invite link" /><CopyButton text={`${url}/stage`} label="Copy OBS link" quiet /><p className="small">Streaming? Show the OBS page and play on a screen your viewers cannot see.</p></>}
         </div>
       </section>
       <section>
@@ -147,7 +147,7 @@ function Lobby({ code, view, connected, send, stage }: { code: string; view: Vie
           <li>Every honest witness remembers one or two things wrong. You will not know which.</li>
           <li>One of you is the accomplice. They saw everything correctly, and they are lying.</li>
           <li>Fill in the police report together, then vote for the accomplice.</li>
-          <li>The accomplice wins if two answers are wrong and you accuse somebody else.</li>
+          <li>The accomplice wins if at least two answers are wrong and they escape the vote.</li>
         </ol>
       </section>
     </main>
@@ -270,17 +270,19 @@ function ReplayScreen({ view, replay, send, stage }: { view: View; replay: Repla
       <ul className="mistakes">
         {wrongFacts.map((fact) => <li key={fact}>{FACTS[fact].question} {nameIn(view, shown)} saw <b><Answer value={scene[fact]} /></b>. It was <b><Answer value={truth[fact]} /></b>.</li>)}
       </ul>
-      <table>
-        <thead><tr><th>Question</th><th>You filed</th><th>The truth</th></tr></thead>
-        <tbody>
-          {view.questions.map(({ fact, text }) => {
-            const filed = result.filed[fact];
-            const right = filed === truth[fact];
-            return <tr key={fact} className={right ? "right" : "wrong"}><td>{text}</td><td>{right ? "✓ " : "✗ "}{filed ? <Answer value={filed} /> : "No agreement"}</td><td><Answer value={truth[fact]} /></td></tr>;
-          })}
-        </tbody>
-      </table>
-      <p className="small">{Object.entries(accusations).map(([from, to]) => `${nameIn(view, from)} accused ${nameIn(view, to)}`).join(". ")}</p>
+      <ul className="filed" aria-label="The report you filed">
+        {view.questions.map(({ fact, text }) => {
+          const filed = result.filed[fact];
+          const right = filed === truth[fact];
+          return (
+            <li key={fact} className={right ? "right" : "wrong"}>
+              <span className="small">{text}</span>
+              <span>{right ? "✓ " : "✗ "}<b>{filed ? <Answer value={filed} /> : "No agreement"}</b>{!right && <>, but it was <b><Answer value={truth[fact]} /></b></>}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="small votes">{Object.entries(accusations).map(([from, to]) => `${nameIn(view, from)} accused ${nameIn(view, to)}`).join(". ")}</p>
       {!stage && (
         <div className="row">
           <button className="big" disabled={view.players.length < MIN_PLAYERS} onClick={() => send({ t: "start" })}>Another crime</button>

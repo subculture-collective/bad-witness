@@ -58,12 +58,14 @@ input { background: #fff; color: var(--ink); width: 100%; min-width: 0; font-siz
 .watch .crime { width: min(100vw, 177.78dvh); }
 @media (orientation: portrait) and (max-width: 700px) {
   .turn-phone { display: block; }
-  /* Fills the screen sideways, so it works even with rotation locked. */
-  .watch .crime { width: min(100dvh, 177.78vw); flex: none; transform: rotate(90deg); }
+  /* Fills the screen sideways, so it works even with rotation locked. The box is wider
+     than the screen before it turns, so it is centered by hand: a grid would clip it. */
+  .watch .crime { position: absolute; left: 50%; top: 50%; width: min(100dvh, 177.78vw); transform: translate(-50%, -50%) rotate(90deg); }
 }
 
 .secret { display: grid; justify-items: center; gap: 0.8rem; width: 100%; }
 .secret.docked { position: sticky; bottom: 0; padding: 0.7rem 0 max(0.7rem, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--night) 35%); }
+.docked .secret-card { position: absolute; bottom: 100%; }
 .hold { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; min-width: min(100%, 20rem); }
 .secret-card { background: var(--cream); color: var(--ink); padding: 1rem 1.2rem; max-width: 34rem; width: 100%; text-align: left; max-height: 62dvh; overflow: auto; box-shadow: 6px 7px 0 #0d0b1a99; }
 .secret-card dl { margin: 0; display: grid; gap: 0.5rem; font-size: 0.92rem; }
@@ -87,7 +89,24 @@ input { background: #fff; color: var(--ink); width: 100%; min-width: 0; font-siz
 .versions figure { margin: 0; }
 .versions figcaption { font-weight: 700; padding-top: 0.35rem; }
 .mistakes { margin: 0; padding-left: 1.2rem; min-height: 3.2rem; }
-table { border-collapse: collapse; width: 100%; background: var(--dusk); }
-th, td { text-align: left; padding: 0.5rem 0.7rem; border-bottom: 1px solid #ffffff22; }
-tr.wrong td:nth-child(2) { color: #ff9aa5; font-weight: 700; }
+.filed { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); }
+.filed li { background: var(--dusk); padding: 0.55rem 0.8rem; border-left: 6px solid #3fa35a; display: grid; }
+.filed .wrong { border-color: var(--alarm); }
+
+/* An OBS source cannot scroll, so the stage scales to fit one 16:9 screen. */
+.stage { font-size: min(1.32vw, 2.35dvh); }
+.stage .page { max-width: none; height: 100dvh; padding: 1.2em 2.4em; gap: 0.9em; }
+.stage h1 { font-size: 2em; }
+.stage h2 { font-size: 1em; }
+.stage .timer { font-size: 2.2em; }
+.stage .code { font-size: 4.5em; }
+.stage .versions { justify-content: center; grid-template-columns: repeat(2, minmax(0, 88dvh)); }
+.stage .votes, .stage .wrap { display: none; }
+.stage .mistakes { min-height: 2.9em; }
+.stage :is(.questions, .filed) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.stage .questions { font-size: 1.12em; gap: 0.8em; }
+.stage .question { padding: 0.8em; }
+.stage .option { min-height: 4.1em; }
+.stage .backers span { font-size: 0.82em; }
+
 @media (max-width: 700px) { .versions { grid-template-columns: 1fr; } .invite { align-items: flex-start; } }

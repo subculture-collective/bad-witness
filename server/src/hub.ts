@@ -166,6 +166,12 @@ export class Hub {
     }
     this.#schedule(live);
     this.#broadcast(live);
+    this.#release(live);
+  }
+
+  /** How many rooms are held in memory. */
+  async size(): Promise<number> {
+    return (await Promise.all(this.#live.values())).length;
   }
 
   #get(code: string): Promise<Live | null> {

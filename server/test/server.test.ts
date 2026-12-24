@@ -108,6 +108,17 @@ describe("restarting the server", () => {
   });
 });
 
+it("finishes a round nobody is watching and then lets go of the room", async () => {
+  const { code, guests, stage } = await startRound();
+  [...guests, stage].forEach((g) => g.leaveTab());
+  for (let i = 0; i < 4; i++) {
+    clock.now += 200_000;
+    await server.hub.wake(code);
+  }
+  expect((await server.store.load(code))!.room.phase).toBe("replay");
+  await expect.poll(() => server.hub.size()).toBe(0);
+});
+
 describe("seats", () => {
   it("shows who is connected and gives a closed tab its seat back", async () => {
     const code = await createRoom(server);

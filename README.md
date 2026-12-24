@@ -5,7 +5,53 @@
 A browser party game for 4 to 8 people on a voice call. Everyone watches the same
 cartoon crime once, then the group files a police report from memory. One player
 is the accomplice and is lying. Everyone else is honest, but each of them
-remembers something that did not happen.
+remembers one or two things that did not happen.
 
-In development. There is nothing to play yet. [docs/plan.md](docs/plan.md) has
-the rules, the architecture and what comes after the first playtest.
+In development, before its first playtest. [docs/plan.md](docs/plan.md) has the
+rules, the architecture and what comes after the test.
+
+## Run it
+
+You need Node.js 26, pnpm and Docker.
+
+```sh
+pnpm install
+docker run -d --name bad-witness-dev-pg -e POSTGRES_PASSWORD=dev \
+  -p 127.0.0.1:55439:5432 postgres:18-alpine
+DATABASE_URL=postgres://postgres:dev@127.0.0.1:55439/postgres pnpm start
+pnpm dev:web   # in a second terminal, then open http://127.0.0.1:5195
+```
+
+`http://127.0.0.1:5195/art.html` shows every drawing. Add `?seed=anything&t=7400`
+to see one moment of a crime, in milliseconds.
+
+## Check it
+
+```sh
+pnpm exec playwright install --only-shell chromium   # once
+pnpm verify   # types, unit and server tests, then six browsers play a round
+```
+
+The server and browser tests need the database above. `SHOTS=/some/folder pnpm
+test:e2e` keeps a picture of every screen.
+
+## Where things are
+
+| Folder | What it holds |
+|---|---|
+| `packages/game` | Scene facts, who sees what, the round rules. No input or output. |
+| `server` | WebSocket server and the PostgreSQL journal for each room |
+| `web` | Player screens, the OBS page and the drawings |
+| `e2e` | The six-browser round |
+| `deploy` | How the public site runs on Almaz |
+
+To add something people can be asked about, add it to
+`packages/game/src/facts.ts` and draw it in `web/src/art`.
+
+## Deploy
+
+`deploy/deploy.sh` builds the current commit on Almaz, starts it and checks the
+public page. `deploy/deploy.sh <tag>` goes back to an earlier one. The route is
+`deploy/bad-witness.Caddyfile`, copied to Almaz's Caddy by hand. Rounds in
+progress survive a restart. The database is not backed up: it holds rooms for a
+week, and results without names.

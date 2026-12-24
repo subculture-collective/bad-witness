@@ -31,6 +31,26 @@ async function person(name: string, phone: boolean): Promise<Page> {
   return page;
 }
 
+/** Every witness has to see the whole scene, whichever way they hold their phone. */
+async function expectWholeCrimeVisible(page: Page): Promise<void> {
+  const box = (await page.locator(".watch svg.crime").boundingBox())!;
+  const { width, height } = page.viewportSize()!;
+  expect(box.x).toBeGreaterThanOrEqual(-1);
+  expect(box.y).toBeGreaterThanOrEqual(-1);
+  expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
+  expect(box.y + box.height).toBeLessThanOrEqual(height + 1);
+  expect(Math.max(box.width / width, box.height / height)).toBeGreaterThan(0.97);
+}
+
+/** An OBS source shows one screen and cannot scroll. */
+async function expectFitsStage(stage: Page): Promise<void> {
+  for (const viewport of [{ width: 1280, height: 720 }, { width: 1920, height: 1080 }]) {
+    await stage.setViewportSize(viewport);
+    const lowest = await stage.evaluate(() => Math.max(...[...document.querySelectorAll(".page > *")].map((el) => el.getBoundingClientRect().bottom)));
+    expect(lowest).toBeLessThanOrEqual(viewport.height);
+  }
+}
+
 it("plays a round from an empty room to the replay", async () => {
   const shot = async (page: Page, name: string) => {
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` });
@@ -57,6 +77,7 @@ it("plays a round from an empty room to the replay", async () => {
   const stage = await person("stage", false);
   await stage.goto(`${room}/stage`);
   await stage.getByText("Witnesses (6 of 8)").waitFor();
+  await expectFitsStage(stage);
   await shot(ana, "2-lobby");
   await shot(phone, "2-lobby-phone");
 
@@ -88,6 +109,11 @@ it("plays a round from an empty room to the replay", async () => {
   expect(await stage.locator("svg.crime").count()).toBe(0);
   await pages[innocent]!.reload();
   await pages[innocent]!.locator(".watch svg.crime").waitFor();
+  for (const page of pages) await expectWholeCrimeVisible(page);
+  const upright = phone.viewportSize()!;
+  await phone.setViewportSize({ width: 844, height: 340 });
+  await expectWholeCrimeVisible(phone);
+  await phone.setViewportSize(upright);
   await phone.waitForTimeout(2_500);
   await shot(phone, "4-watch-phone");
   await shot(ana, "4-watch");
@@ -99,6 +125,7 @@ it("plays a round from an empty room to the replay", async () => {
   }
   await expect.poll(() => stage.locator(".backers span").count()).toBe(36);
 
+  await expectFitsStage(stage);
   await server.stop();
   await ana.getByText("Connection lost").waitFor();
   server = await startServer(database.url, clock, { webDir, port });
@@ -125,6 +152,7 @@ it("plays a round from an empty room to the replay", async () => {
     await page.getByText(`${NAMES[accomplice]} was the accomplice, and you caught them`).waitFor();
     expect(await page.locator("svg.crime").count()).toBe(2);
   }
+  await expectFitsStage(stage);
   await stage.waitForTimeout(5_000);
   await shot(stage, "7-replay-stage");
   if (process.env.SHOTS) await phone.screenshot({ path: `${process.env.SHOTS}/7-replay-phone.png`, fullPage: true });
