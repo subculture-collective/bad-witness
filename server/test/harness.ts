@@ -1,5 +1,4 @@
 import type { AddressInfo } from "node:net";
-import type { Server } from "node:http";
 import pg from "pg";
 import { WebSocket } from "ws";
 import type { ClientMessage, ServerMessage, View } from "@bad-witness/game";
@@ -30,20 +29,24 @@ export class FlakyStore extends Store {
   }
 }
 
-export type Running = { hub: Hub; store: FlakyStore; http: Server; origin: string; stop(): Promise<void> };
+export type Running = { hub: Hub; store: FlakyStore; origin: string; stop(): Promise<void> };
 
-export async function startServer(databaseUrl: string, clock: { now: number }): Promise<Running> {
+export async function startServer(
+  databaseUrl: string,
+  clock: { now: number },
+  { port = 0, webDir }: { port?: number; webDir?: string } = {},
+): Promise<Running> {
   const store = new FlakyStore(databaseUrl);
   await store.migrate();
   const hub = new Hub(store, () => clock.now);
   await hub.resume();
-  const http = createGameServer({ hub, store });
-  await new Promise<void>((done) => http.listen(0, "127.0.0.1", done));
-  const origin = `127.0.0.1:${(http.address() as AddressInfo).port}`;
+  const game = createGameServer({ hub, store, webDir });
+  await new Promise<void>((done) => game.http.listen(port, "127.0.0.1", done));
+  const origin = `127.0.0.1:${(game.http.address() as AddressInfo).port}`;
   return {
-    hub, store, http, origin,
+    hub, store, origin,
     async stop() {
-      http.close();
+      await game.stop();
       await hub.close();
       await store.close();
     },

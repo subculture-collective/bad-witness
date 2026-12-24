@@ -29,6 +29,8 @@
     "server/test",
     "web/src",
     "web/test",
-    "web/vite.config.ts"
+    "web/vite.config.ts",
+    "e2e",
+    "vitest.config.ts"
   ]
 }

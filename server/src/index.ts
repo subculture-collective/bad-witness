@@ -17,7 +17,7 @@ await hub.resume();
 const server = createGameServer({
   hub, store, webDir: process.env.WEB_DIR, clientIpHeader: process.env.CLIENT_IP_HEADER,
 });
-server.listen(port, host, () => console.log(`Bad Witness is listening on ${host}:${port}`));
+server.http.listen(port, host, () => console.log(`Bad Witness is listening on ${host}:${port}`));
 
 const cleanUp = () =>
   store.deleteStaleRooms(KEEP_ROOMS_DAYS).then(
@@ -29,8 +29,7 @@ setInterval(cleanUp, 60 * 60_000).unref();
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, async () => {
-    server.close();
-    server.closeAllConnections();
+    await server.stop();
     await hub.close();
     await store.close();
     process.exit(0);

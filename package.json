@@ -6,9 +6,13 @@
     "node": ">=26"
   },
   "scripts": {
-    "test": "vitest run",
+    "dev:web": "pnpm --filter @bad-witness/web dev",
+    "build": "pnpm --filter @bad-witness/web build",
+    "start": "node server/src/index.ts",
+    "test": "vitest run --project unit",
+    "test:e2e": "pnpm build && vitest run --project e2e",
     "typecheck": "tsc --noEmit",
-    "verify": "pnpm typecheck && pnpm test"
+    "verify": "pnpm typecheck && pnpm test && pnpm test:e2e"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

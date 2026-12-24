@@ -28,7 +28,9 @@ export type ServerOptions = {
   clientIpHeader?: string | undefined;
 };
 
-export function createGameServer({ hub, store, webDir, clientIpHeader }: ServerOptions): Server {
+export type GameServer = { http: Server; stop(): Promise<void> };
+
+export function createGameServer({ hub, store, webDir, clientIpHeader }: ServerOptions): GameServer {
   const newRooms = new RateLimit(20, 10 * 60_000);
   const lookups = new RateLimit(120, 60_000);
   const serveWeb = webDir ? sirv(webDir, { single: true, etag: true }) : null;
@@ -123,8 +125,17 @@ export function createGameServer({ hub, store, webDir, clientIpHeader }: ServerO
     });
   }
 
-  http.on("close", () => clearInterval(heartbeat));
-  return http;
+  return {
+    http,
+    /** Ends every connection. Players' pages reconnect by themselves. */
+    async stop() {
+      clearInterval(heartbeat);
+      const closed = new Promise((done) => http.close(done));
+      for (const socket of sockets.clients) socket.terminate();
+      http.closeAllConnections();
+      await closed;
+    },
+  };
 }
 
 /** Browsers send Origin on every cross-site request that matters here. Other tools may omit it. */
