@@ -169,9 +169,9 @@ export class Hub {
     this.#release(live);
   }
 
-  /** How many rooms are held in memory. */
-  async size(): Promise<number> {
-    return (await Promise.all(this.#live.values())).length;
+  /** Whether this room is held in memory. */
+  holds(code: string): boolean {
+    return this.#live.has(code);
   }
 
   #get(code: string): Promise<Live | null> {

@@ -116,7 +116,7 @@ it("finishes a round nobody is watching and then lets go of the room", async () 
     await server.hub.wake(code);
   }
   expect((await server.store.load(code))!.room.phase).toBe("replay");
-  await expect.poll(() => server.hub.size()).toBe(0);
+  await expect.poll(() => server.hub.holds(code)).toBe(false);
 });
 
 describe("seats", () => {
