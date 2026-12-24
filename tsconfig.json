@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2024",
-    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2024",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "allowImportingTsExtensions": true,
@@ -12,7 +16,19 @@
     "exactOptionalPropertyTypes": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["node"]
+    "types": [
+      "node",
+      "vite/client"
+    ],
+    "jsx": "react-jsx"
   },
-  "include": ["packages/*/src", "packages/*/test", "server/src", "server/test"]
+  "include": [
+    "packages/*/src",
+    "packages/*/test",
+    "server/src",
+    "server/test",
+    "web/src",
+    "web/test",
+    "web/vite.config.ts"
+  ]
 }

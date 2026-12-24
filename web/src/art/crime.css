@@ -1,0 +1,10 @@
+.crime { display: block; width: 100%; height: auto; background: #2c3156; }
+/* Every cutout keeps a pale paper edge. "flat" marks are printed on the paper, so they have none. */
+.crime :is(path, rect, circle, ellipse):not([stroke], .flat, .flat *) {
+  stroke: #fbf7ec; stroke-width: 6; stroke-linejoin: round; paint-order: stroke;
+}
+.crime text { font-family: inherit; stroke: #17151b; stroke-width: 8; paint-order: stroke; }
+.crime .shadow { opacity: 0.32; }
+.crime .shadow * { fill: #0d0b1a !important; stroke: #0d0b1a !important; }
+.crime .shadow .flat:not(g), .crime .shadow .flat * { display: none; }
+.crime .shadow [fill="none"] { fill: none !important; }
