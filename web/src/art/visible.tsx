@@ -4,7 +4,7 @@
  * can ask about something nobody could have noticed.
  */
 import { renderToStaticMarkup } from "react-dom/server";
-import { dealCase, factsAt, type FactId, type Scene } from "@bad-witness/game";
+import { dealCase, factsAt, readFacts, type FactId, type LocationFile, type Scene } from "@bad-witness/game";
 import { Crime, CRIME_MS } from "./Crime.tsx";
 import css from "./crime.css?inline";
 
@@ -25,8 +25,8 @@ canvas.width = WIDTH;
 canvas.height = HEIGHT;
 const pen = canvas.getContext("2d", { willReadFrequently: true })!;
 
-async function photograph(scene: Scene, t: number): Promise<Uint8ClampedArray> {
-  const svg = renderToStaticMarkup(<Crime scene={scene} t={t} />)
+async function photograph(scene: Scene, t: number, editing?: LocationFile): Promise<Uint8ClampedArray> {
+  const svg = renderToStaticMarkup(<Crime scene={scene} t={t} editing={editing} />)
     .replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" `)
     .replace("<defs>", `<defs><style>${css}</style>`);
   const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
@@ -52,12 +52,12 @@ function difference(a: Uint8ClampedArray, b: Uint8ClampedArray): number {
 export type Unseen = { fact: FactId; between: [string, string]; seconds: number; pointSeconds: number };
 
 /** Pairs of answers people could not tell apart in this scene. It stops looking at a pair once it has seen enough. */
-export async function unseen(scene: Scene, fact: FactId): Promise<Unseen[]> {
-  const { values } = factsAt(scene.location)[fact]!;
+export async function unseen(scene: Scene, fact: FactId, editing?: LocationFile): Promise<Unseen[]> {
+  const { values } = (editing ? readFacts(editing) : factsAt(scene.location))[fact]!;
   let open = values.flatMap((a, i) => values.slice(i + 1).map((b): Unseen => ({ fact, between: [a, b], seconds: 0, pointSeconds: 0 })));
   for (let t = 500; t < CRIME_MS && open.length; t += 1000) {
     const pictures: Record<string, Uint8ClampedArray> = {};
-    for (const value of new Set(open.flatMap(({ between }) => between))) pictures[value] = await photograph({ ...scene, [fact]: value }, t);
+    for (const value of new Set(open.flatMap(({ between }) => between))) pictures[value] = await photograph({ ...scene, [fact]: value }, t, editing);
     for (const pair of open) {
       const area = difference(pictures[pair.between[0]]!, pictures[pair.between[1]]!);
       if (area < SMALLEST) continue;

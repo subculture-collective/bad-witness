@@ -72,7 +72,7 @@ export function sceneFor(dealt: Case, playerId: string): Scene {
   return scene;
 }
 
-function buildScene(rng: Rng, location: string, facts: Facts): Scene {
+export function buildScene(rng: Rng, location: string, facts: Facts): Scene {
   const scene: Scene = { location };
   const used = new Map<string, Set<string>>();
   for (const [id, { values, distinct }] of Object.entries(facts)) {

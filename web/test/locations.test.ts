@@ -1,5 +1,8 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { checkLocation, factsAt, LOCATION_FILES, STREET, type LocationFile } from "@bad-witness/game";
+import { format } from "../../packages/game/src/locations/format.ts";
+import { idsIn, indexOf } from "../editor-files.ts";
 import { SHARED_VALUES } from "../src/art/Drawn.tsx";
 
 const files = Object.values(LOCATION_FILES);
@@ -35,5 +38,22 @@ describe("locations", () => {
     ["too few subjects", (f) => { for (const fact of Object.values(f.facts)) fact.subject = "all"; }, "A round asks 6 questions and at most two about one subject, so more subjects are needed."],
   ])("reports %s", (_what, change, expected) => {
     expect(broken(change)).toContain(expected);
+  });
+});
+
+describe("the folder of locations", () => {
+  const folder = "packages/game/src/locations/";
+  const ids = readdirSync(folder).filter((name) => name.endsWith(".json")).map((name) => name.slice(0, -5));
+
+  it("holds only finished locations, all of them listed", () => {
+    const index = readFileSync(`${folder}index.ts`, "utf8");
+    expect(idsIn(index).sort()).toEqual(ids.sort());
+    expect(index).toBe(indexOf(idsIn(index)));
+    expect(files.map(({ id }) => id).sort()).toEqual(ids);
+  });
+
+  it.each(ids)("holds %s as the editor would write it", (id) => {
+    const text = readFileSync(`${folder}${id}.json`, "utf8");
+    expect(text).toBe(`${format(JSON.parse(text))}\n`);
   });
 });

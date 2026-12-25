@@ -193,9 +193,10 @@ In order:
 1. **Viewer jury.** Built, see above.
 2. **Twitch login.** Built and tested against a fake Twitch. Needs: a registered
    Twitch application, see the README.
-3. **More scenes and a scene editor.** The night platform is built. First an internal editor for adding parts
-   and locations without code. Opening it to players needs review and reporting
-   tools for what they upload.
+3. **More scenes and a scene editor.** The night platform and an internal
+   editor are built. The editor makes locations without code and runs only on the
+   development server, see the README. Opening it to players needs cleaning of the
+   SVG they upload, and review and reporting tools.
 4. **Built-in voice.** Only if joining a Discord call proves to be an obstacle.
    Compare running our own media server with a hosted one, including cost and
    phone support.

@@ -46,14 +46,31 @@ test:e2e` keeps a picture of every screen.
 | `packages/game` | Locations and their facts, who sees what, the round rules. No input or output. |
 | `server` | WebSocket server and the PostgreSQL journal for each room |
 | `web` | Player screens, the OBS page, the jury page and the drawings |
-| `e2e` | Whole rounds in real browsers, with and without a jury |
+| `e2e` | Whole rounds in real browsers, the scene editor, and what can be seen |
 | `deploy` | How the public site runs on Almaz |
 
 A crime happens at a location. The street is code: its facts are in
 `packages/game/src/facts.ts` and its drawings in `web/src/art/Street.tsx`. Every
-other location is one file in `packages/game/src/locations`, described by the types in
-`packages/game/src/locations.ts` and listed there. `pnpm verify` says what is
-missing from it and which answers people could not tell apart.
+other location is one file in `packages/game/src/locations`, made with the editor.
+
+## Make a location
+
+Run `pnpm dev:web` and open `http://127.0.0.1:5195/editor.html`. It needs no
+database and no code. It exists only on the development server, never on the public
+site.
+
+1. **Copy this one** starts from a working location, **New location** from almost
+   nothing.
+2. **Facts** are what people can be asked about. A location needs at least 20.
+3. **Drawings** are sets of SVG pictures, one for each answer. Take them from SVG
+   files, or write them. `{color}` in a drawing becomes the color of the item.
+4. **Items** are what is in the picture, from back to front. Click one to select it
+   and drag it to move it. If it moves over time, dragging sets where it is at the
+   moment the picture shows.
+5. The list under the picture says what is missing. **Check what people can see**
+   finds answers that look too much alike. It takes about a minute.
+6. **Save** writes the file. Rounds can happen there once nothing is missing and the
+   server has restarted. Then run `pnpm verify` and open a pull request.
 
 ## Twitch login
 

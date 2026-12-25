@@ -1,0 +1,37 @@
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #1b1c26; color: #e9e7ef; font: 14px/1.4 system-ui, sans-serif; }
+main { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(330px, 1fr); height: 100vh; }
+section { padding: 12px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+.side { border-left: 1px solid #383a4d; }
+h2, h3, p, ul, ol { margin: 0; }
+h2, h3 { font-size: 15px; }
+ul, ol { padding-left: 18px; }
+.row { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
+.row > label { flex: 1 1 90px; }
+.row > input[type="range"] { flex: 1; align-self: center; }
+.space { flex: 1; }
+output { min-width: 4em; text-align: right; font-variant-numeric: tabular-nums; }
+label { display: flex; flex-direction: column; gap: 3px; color: #b9b7c6; }
+label.check { flex-direction: row; align-items: center; }
+input, select, textarea, button { font: inherit; color: #f4f2fa; background: #2a2c3b; border: 1px solid #4a4d64; border-radius: 5px; padding: 5px 8px; min-width: 0; }
+textarea { font: 12px/1.4 ui-monospace, monospace; resize: vertical; }
+button { cursor: pointer; }
+button:hover:not(:disabled, .main, [aria-pressed="true"]) { background: #383b50; }
+button:disabled { opacity: 0.45; cursor: default; }
+button.main, button[aria-pressed="true"] { background: #f0c23c; border-color: #f0c23c; color: #1b1c26; }
+:focus-visible { outline: 2px solid #7cc4ff; outline-offset: 1px; }
+fieldset { border: 1px solid #383a4d; border-radius: 6px; padding: 8px; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+fieldset > button { align-self: start; }
+.form { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #383a4d; padding-top: 10px; }
+.list { flex: none; max-height: 36vh; overflow: auto; border: 1px solid #383a4d; border-radius: 6px; }
+.side ol { list-style: none; padding-left: 0; }
+.side ol ol { padding-left: 18px; }
+.side li > button { width: 100%; text-align: left; padding: 2px 8px; border-color: transparent; background: none; }
+.side li > button[aria-pressed="true"] { background: #f0c23c; }
+.drawings { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.drawings button { display: flex; flex-direction: column; gap: 4px; text-align: center; padding: 4px; }
+.preview { flex: none; cursor: move; touch-action: none; user-select: none; }
+/* Blinds, the darkness and shadows cover things without being items. */
+.preview svg > :not([data-path]), .preview .shadow { pointer-events: none; }
+.preview .outline { fill: none; stroke: #7cc4ff; stroke-width: 3; vector-effect: non-scaling-stroke; stroke-dasharray: 6 4; }
