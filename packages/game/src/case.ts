@@ -5,6 +5,12 @@ export const MIN_PLAYERS = 4;
 export const MAX_PLAYERS = 8;
 export const QUESTION_COUNT = 6;
 export const CONTESTED_COUNT = 4;
+/**
+ * Stream viewers. Together they are one more honest witness with one version of
+ * the crime. If each viewer had their own, the majority in chat would be the
+ * truth, and any player reading chat would have it.
+ */
+export const JURY = "jury";
 const MAX_PER_SUBJECT = 2;
 const MAX_OPTIONS = 4;
 
@@ -17,16 +23,16 @@ export type Case = {
   questions: Question[];
   /** False value in play for each contested fact. */
   falseVersions: Partial<Record<FactId, string>>;
-  /** Which facts each player saw wrongly. Empty for the accomplice. */
+  /** Which facts each player, and the jury if there is one, saw wrongly. Empty for the accomplice. */
   altered: Record<string, FactId[]>;
 };
 
-/** Most innocent players who may see a false version of the same fact. */
-export function maxMisled(playerCount: number): number {
-  return Math.floor((playerCount - 2) / 2);
+/** Most honest witnesses who may see a false version of the same fact. A jury counts as one voter. */
+export function maxMisled(voterCount: number): number {
+  return Math.floor((voterCount - 2) / 2);
 }
 
-export function dealCase(seed: string, playerIds: readonly string[]): Case {
+export function dealCase(seed: string, playerIds: readonly string[], jury = false): Case {
   const count = playerIds.length;
   if (count < MIN_PLAYERS || count > MAX_PLAYERS) {
     throw new Error(`A round needs ${MIN_PLAYERS} to ${MAX_PLAYERS} players, got ${count}`);
@@ -36,16 +42,17 @@ export function dealCase(seed: string, playerIds: readonly string[]): Case {
   const rng = createRng(seed);
   const truth = buildScene(rng);
   const accomplice = rng.pick(playerIds);
-  const innocents = playerIds.filter((id) => id !== accomplice);
+  const voters = jury ? [...playerIds, JURY] : playerIds;
+  const innocents = voters.filter((id) => id !== accomplice);
   const asked = pickFacts(rng);
   const contested = rng.shuffle(asked).slice(0, CONTESTED_COUNT);
   const falseVersions = pickFalseVersions(rng, truth, contested);
-  const altered = dealAlterations(rng, playerIds, innocents, contested);
+  const altered = dealAlterations(rng, voters, innocents, contested);
   const questions = asked.map((fact) => buildQuestion(rng, truth, falseVersions, fact));
   return { truth, accomplice, questions, falseVersions, altered };
 }
 
-/** The crime as one player saw it. */
+/** The crime as one player, or the jury, saw it. */
 export function sceneFor(dealt: Case, playerId: string): Scene {
   const altered = dealt.altered[playerId];
   if (!altered) throw new Error(`No such player in this case: ${playerId}`);
@@ -99,14 +106,14 @@ function pickFalseVersions(rng: Rng, truth: Scene, contested: readonly FactId[])
   return out;
 }
 
-/** Gives every innocent player one or two wrong details, within maxMisled. */
+/** Gives every honest witness one or two wrong details, within maxMisled. */
 function dealAlterations(
   rng: Rng,
-  playerIds: readonly string[],
+  voters: readonly string[],
   innocents: readonly string[],
   contested: readonly FactId[],
 ): Record<string, FactId[]> {
-  const cap = maxMisled(playerIds.length);
+  const cap = maxMisled(voters.length);
   const sizes = contested.map(() => 1);
   const ceiling = Math.min(innocents.length * 2, cap * contested.length);
   const target = Math.max(sizes.length, innocents.length + rng.int(ceiling - innocents.length + 1));
@@ -116,7 +123,7 @@ function dealAlterations(
     sizes[index] = (sizes[index] as number) + 1;
   }
 
-  const altered: Record<string, FactId[]> = Object.fromEntries(playerIds.map((id) => [id, []]));
+  const altered: Record<string, FactId[]> = Object.fromEntries(voters.map((id) => [id, []]));
   contested.forEach((fact, index) => {
     // Least-burdened players first keeps everyone within one of each other.
     const order = rng.shuffle(innocents).sort((a, b) => altered[a]!.length - altered[b]!.length);

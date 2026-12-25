@@ -1,7 +1,7 @@
 import type { AddressInfo } from "node:net";
 import pg from "pg";
 import { WebSocket } from "ws";
-import type { ClientMessage, ServerMessage, View } from "@bad-witness/game";
+import type { ClientMessage, JuryStatus, ServerMessage, View } from "@bad-witness/game";
 import { Hub } from "../src/hub.ts";
 import { createGameServer } from "../src/server.ts";
 import { Store } from "../src/store.ts";
@@ -58,7 +58,7 @@ export async function createRoom(server: Running): Promise<string> {
   return ((await res.json()) as { code: string }).code;
 }
 
-/** A player or stage as the browser sees it: only what came over the socket. */
+/** A player, stage or viewer as the browser sees it: only what came over the socket. */
 export class Guest {
   received: ServerMessage[] = [];
   token = "";
@@ -67,8 +67,8 @@ export class Guest {
   #socket: WebSocket;
   #waiting = new Set<() => void>();
 
-  constructor(server: Running, code: string, role: "play" | "stage" = "play") {
-    this.#socket = new WebSocket(`ws://${server.origin}/api/rooms/${code}/${role}`);
+  constructor(server: Running, code: string, role: "play" | "stage" | "jury" = "play") {
+    this.#socket = new WebSocket(`ws://${server.origin}/api/${role === "jury" ? `jury/${code}` : `rooms/${code}/${role}`}`);
     this.#socket.on("message", (data) => {
       const message = JSON.parse(String(data)) as ServerMessage;
       this.received.push(message);
@@ -87,6 +87,16 @@ export class Guest {
   get connected(): string[] {
     const last = this.received.findLast((m) => m.t === "view");
     return last?.t === "view" ? last.connected : [];
+  }
+  /** What this guest was last told about the jury. */
+  get jury(): JuryStatus | null {
+    const last = this.received.findLast((m) => m.t === "view");
+    return last?.t === "view" ? last.jury : null;
+  }
+  /** A viewer's own votes, as the server last confirmed them. */
+  get votes(): Record<string, string> {
+    const last = this.received.findLast((m) => m.t === "ballot");
+    return last?.t === "ballot" ? last.votes : {};
   }
   get errors(): string[] {
     return this.received.flatMap((m) => (m.t === "error" ? [m.code] : []));

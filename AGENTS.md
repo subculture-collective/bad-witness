@@ -5,10 +5,12 @@ commands. `pnpm verify` must pass before a pull request.
 
 - **Secrets leave the server only through `viewFor`** in
   `packages/game/src/view.ts`. Before the replay, no message to an innocent
-  player or the stage may depend on the truth, the accomplice or who was misled.
+  player, the jury or the stage may depend on the truth, the accomplice or who was misled.
   If you add a field to a view, the tests in `view.test.ts` must cover it.
 - **Nothing on screen may hint at what matters.** No highlights, and no color or
   movement that appears only on facts people are asked about.
+- **The OBS page never shows the room code while a jury is open,** and all viewers
+  get the same version of the crime. [docs/plan.md](docs/plan.md) says why.
 - **Every fact must be visible** on a phone, in both orientations.
 - **The journal is permanent.** `evolve` has to keep reading every event type
   already stored, because rooms are rebuilt from their events.

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { renderSVG } from "uqr";
 import {
-  COLORS, FACT_IDS, FACTS, MAX_PLAYERS, MIN_PLAYERS,
-  type ClientMessage, type Me, type Question, type Replay, type Scene, type View,
+  COLORS, FACT_IDS, FACTS, JURY, MAX_PLAYERS, MIN_PLAYERS,
+  type ClientMessage, type JuryStatus, type Me, type Question, type Replay, type Scene, type View,
 } from "@bad-witness/game";
 import { Crime, CRIME_MS, FRAME_MS } from "./art/Crime.tsx";
 import { paper } from "./art/palette.ts";
@@ -10,7 +10,8 @@ import { useRoom, useTicking, type RoomLink } from "./connection.ts";
 
 type Send = (message: ClientMessage) => void;
 const isColor = (value: string) => (COLORS as readonly string[]).includes(value);
-const nameIn = (view: View, id: string) => view.players.find((p) => p.id === id)?.name ?? "Someone who left";
+export const nameIn = (view: View, id: string) =>
+  id === JURY ? "The jury" : view.players.find((p) => p.id === id)?.name ?? "Someone who left";
 
 export function RoomPage({ code, kind }: { code: string; kind: "play" | "stage" }) {
   const link = useRoom(code, kind);
@@ -30,6 +31,7 @@ export function RoomPage({ code, kind }: { code: string; kind: "play" | "stage" 
       {status === "lost" && <p className="banner" role="status">Connection lost. Getting you back in…</p>}
       {link.notice && <p className="banner" role="alert">{link.notice}</p>}
       <Phase code={code} link={link} view={view} stage={kind === "stage"} />
+      {kind === "stage" && view.juryCode && view.phase !== "lobby" && <p className="jury-link">Join the jury: <b>{juryUrl(view.juryCode).replace(/^https?:\/\//, "")}</b></p>}
     </div>
   );
 }
@@ -40,9 +42,19 @@ function Phase({ code, link, view, stage }: { code: string; link: RoomLink; view
   const inRound = me !== null && view.roundPlayers.includes(me.id);
 
   if (!stage && !me) return <Join code={code} view={view} send={send} />;
-  if (view.phase === "lobby") return <Lobby code={code} view={view} connected={link.connected} send={send} stage={stage} />;
+  if (view.phase === "lobby") return <Lobby code={code} view={view} connected={link.connected} jury={link.jury} send={send} stage={stage} />;
   if (view.phase === "replay" && view.replay) {
-    return <ReplayScreen view={view} replay={view.replay} send={send} stage={stage} />;
+    return (
+      <ReplayScreen view={view} replay={view.replay}>
+        {!stage && <>
+          <div className="row">
+            <button className="big" disabled={view.players.length < MIN_PLAYERS} onClick={() => send({ t: "start" })}>Another crime</button>
+            <button className="quiet" onClick={() => send({ t: "leave" })}>Leave</button>
+          </div>
+          <Streaming code={code} view={view} jury={link.jury} send={send} />
+        </>}
+      </ReplayScreen>
+    );
   }
   if (!stage && !inRound) {
     return <main className="page center"><h1>A round is running</h1><p>You are in the next one.</p></main>;
@@ -70,27 +82,57 @@ function Phase({ code, link, view, stage }: { code: string; link: RoomLink; view
           <header className="bar"><h1>Police report</h1>{clock}</header>
           <p className="hint">Agree on what happened. The most popular answer is filed, and a tie counts as wrong.</p>
           <div className="questions">
-            {view.questions.map((q, i) => <QuestionCard key={q.fact} number={i + 1} question={q} view={view} send={me ? send : null} />)}
+            {view.questions.map((q, i) => (
+              <QuestionCard
+                key={q.fact} number={i + 1} question={q} mine={me ? view.picks[me.id]?.[q.fact] : undefined}
+                backers={(option) => [
+                  ...view.roundPlayers.filter((id) => view.picks[id]?.[q.fact] === option),
+                  ...(link.jury?.leaning[q.fact] === option ? [JURY] : []),
+                ].map((id) => <span key={id} className={id === JURY ? "jury" : ""}>{nameIn(view, id)}</span>)}
+                onPick={me ? (option) => send({ t: "pick", fact: q.fact, option }) : null}
+              />
+            ))}
           </div>
           {me && <Secret me={me} view={view} docked />}
+        </main>
+      );
+    case "jury":
+      return (
+        <main className="page center">
+          {clock}
+          <h1>The jury is deciding</h1>
+          <p>{viewers(link.jury?.watching ?? 0)} on the jury. Together they count as one vote.</p>
         </main>
       );
     default:
       return (
         <main className="page accuse">
           <header className="bar"><h1>Who is the accomplice?</h1>{clock}</header>
-          <p className="hint">{view.voted.length} of {view.roundPlayers.length} have voted. The round ends when everyone has.</p>
-          <div className="suspects">
-            {view.roundPlayers.map((id) => {
-              const content = <><span className="suspect-name">{nameIn(view, id)}</span><span className="small">{view.voted.includes(id) ? "Has voted" : "Thinking"}</span></>;
-              return me
-                ? <button key={id} className="suspect" disabled={id === me.id} aria-pressed={me.accused === id} onClick={() => send({ t: "accuse", target: id })}>{content}</button>
-                : <div key={id} className="suspect">{content}</div>;
-            })}
-          </div>
+          <p className="hint">{view.voted.length} of {view.roundPlayers.length} have voted. {view.juryVotes ? "The jury goes last" : "The round ends"} when everyone has.</p>
+          <Suspects
+            view={view} accused={me?.accused ?? null} self={me?.id}
+            note={(id) => (view.voted.includes(id) ? "Has voted" : "Thinking")}
+            onAccuse={me ? (target) => send({ t: "accuse", target }) : null}
+          />
         </main>
       );
   }
+}
+
+export const viewers = (count: number) => (count === 1 ? "1 viewer is" : `${count} viewers are`);
+
+type SuspectsProps = { view: View; accused: string | null; self?: string | undefined; note?: (id: string) => string; onAccuse: ((id: string) => void) | null };
+export function Suspects({ view, accused, self, note, onAccuse }: SuspectsProps) {
+  return (
+    <div className="suspects">
+      {view.roundPlayers.map((id) => {
+        const content = <><span className="suspect-name">{nameIn(view, id)}</span>{note && <span className="small">{note(id)}</span>}</>;
+        return onAccuse
+          ? <button key={id} className="suspect" disabled={id === self} aria-pressed={accused === id} onClick={() => onAccuse(id)}>{content}</button>
+          : <div key={id} className="suspect">{content}</div>;
+      })}
+    </div>
+  );
 }
 
 function Join({ code, view, send }: { code: string; view: View; send: Send }) {
@@ -113,8 +155,12 @@ function Join({ code, view, send }: { code: string; view: View; send: Send }) {
   );
 }
 
-function Lobby({ code, view, connected, send, stage }: { code: string; view: View; connected: string[]; send: Send; stage: boolean }) {
-  const url = `${location.origin}/r/${code}`;
+type LobbyProps = { code: string; view: View; connected: string[]; jury: JuryStatus | null; send: Send; stage: boolean };
+function Lobby({ code, view, connected, jury, send, stage }: LobbyProps) {
+  // Viewers see the stage. With a jury open they get its link, not a seat in the game.
+  const forViewers = stage && view.juryCode !== null;
+  const shownCode = forViewers ? view.juryCode! : code;
+  const url = forViewers ? juryUrl(shownCode) : `${location.origin}/r/${code}`;
   const qr = useMemo(() => renderSVG(url, { border: 2 }), [url]);
   const missing = MIN_PLAYERS - view.players.length;
   return (
@@ -122,9 +168,10 @@ function Lobby({ code, view, connected, send, stage }: { code: string; view: Vie
       <section className="invite">
         <div className="qr" role="img" aria-label={`QR code for ${url}`} dangerouslySetInnerHTML={{ __html: qr }} />
         <div>
-          <p className="small">Join at {location.host}</p>
-          <h1 className="code">{code}</h1>
-          {!stage && <><CopyButton text={url} label="Copy invite link" /><CopyButton text={`${url}/stage`} label="Copy OBS link" quiet /><p className="small">Streaming? Show the OBS page and play on a screen your viewers cannot see.</p></>}
+          <p className="small">{forViewers ? "Join the jury" : "Join"} at {location.host}</p>
+          <h1 className="code">{shownCode}</h1>
+          {!stage && <CopyButton text={url} label="Copy invite link" />}
+          {forViewers && <p>{viewers(jury?.watching ?? 0)} on the jury.</p>}
         </div>
       </section>
       <section>
@@ -150,7 +197,27 @@ function Lobby({ code, view, connected, send, stage }: { code: string; view: Vie
           <li>The accomplice wins if at least two answers are wrong and they escape the vote.</li>
         </ol>
       </section>
+      {!stage && <Streaming code={code} view={view} jury={jury} send={send} />}
     </main>
+  );
+}
+
+const juryUrl = (juryCode: string) => `${location.origin}/j/${juryCode}`;
+
+function Streaming({ code, view, jury, send }: { code: string; view: View; jury: JuryStatus | null; send: Send }) {
+  return (
+    <section className="streaming">
+      <h2>Streaming?</h2>
+      <p>Show the OBS page, and play on a screen your viewers cannot see.</p>
+      {view.juryCode
+        ? <p>{viewers(jury?.watching ?? 0)} on the jury. They see their own version of the crime, and together they count as one more honest witness.</p>
+        : <p>Open a jury to let viewers play too. The OBS page then shows their link instead of your room code.</p>}
+      <div className="row wrap">
+        <CopyButton text={`${location.origin}/r/${code}/stage`} label="Copy OBS link" quiet />
+        {view.juryCode && <CopyButton text={juryUrl(view.juryCode)} label="Copy jury link" quiet />}
+        <button className="quiet" onClick={() => send({ t: "jury", open: !view.juryCode })}>{view.juryCode ? "Close the jury" : "Open a jury"}</button>
+      </div>
+    </section>
   );
 }
 
@@ -163,12 +230,12 @@ function CopyButton({ text, label, quiet = false }: { text: string; label: strin
   return <button className={quiet ? "quiet" : ""} onClick={copy}>{copied ? "Copied" : label}</button>;
 }
 
-function Timer({ deadline, serverNow }: { deadline: number; serverNow: () => number }) {
+export function Timer({ deadline, serverNow }: { deadline: number; serverNow: () => number }) {
   const left = useTicking(useCallback(() => Math.max(0, Math.ceil((deadline - serverNow()) / 1_000)), [deadline, serverNow]), 200);
   return <p className={`timer ${left <= 10 ? "late" : ""}`} role="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</p>;
 }
 
-function Watch({ scene, startedAt, serverNow }: { scene: Scene; startedAt: number; serverNow: () => number }) {
+export function Watch({ scene, startedAt, serverNow }: { scene: Scene; startedAt: number; serverNow: () => number }) {
   const t = useTicking(useCallback(() => serverNow() - startedAt, [serverNow, startedAt]), FRAME_MS);
   return <main className="watch"><Crime scene={scene} t={Math.min(t, CRIME_MS)} /></main>;
 }
@@ -217,18 +284,17 @@ function Answer({ value }: { value: string }) {
   return <>{isColor(value) && <span className="swatch" style={{ background: paper(value) }} />}{value}</>;
 }
 
-function QuestionCard({ number, question, view, send }: { number: number; question: Question; view: View; send: Send | null }) {
-  const { fact, text, options } = question;
-  const mine = view.me ? view.picks[view.me.id]?.[fact] : undefined;
+type QuestionProps = { number: number; question: Question; mine: string | undefined; backers?: (option: string) => ReactNode; onPick: ((option: string) => void) | null };
+export function QuestionCard({ number, question, mine, backers, onPick }: QuestionProps) {
+  const { text, options } = question;
   return (
     <section className="question" aria-label={`Question ${number}`}>
       <h2>{text}</h2>
       <div className="options">
         {options.map((option) => {
-          const backers = view.roundPlayers.filter((id) => view.picks[id]?.[fact] === option);
-          const content: ReactNode = <><span className="answer"><Answer value={option} /></span><span className="backers">{backers.map((id) => <span key={id}>{nameIn(view, id)}</span>)}</span></>;
-          return send
-            ? <button key={option} className="option" aria-pressed={mine === option} onClick={() => send({ t: "pick", fact, option })}>{content}</button>
+          const content = <><span className="answer"><Answer value={option} /></span>{backers && <span className="backers">{backers(option)}</span>}</>;
+          return onPick
+            ? <button key={option} className="option" aria-pressed={mine === option} onClick={() => onPick(option)}>{content}</button>
             : <div key={option} className="option">{content}</div>;
         })}
       </div>
@@ -239,9 +305,10 @@ function QuestionCard({ number, question, view, send }: { number: number; questi
 const REPLAY_LOOP_MS = CRIME_MS + 1_500;
 const pageNow = () => performance.now();
 
-function ReplayScreen({ view, replay, send, stage }: { view: View; replay: Replay; send: Send; stage: boolean }) {
+export function ReplayScreen({ view, replay, children }: { view: View; replay: Replay; children?: ReactNode }) {
   const { result, accomplice, truth, scenes, accusations } = replay;
-  const witnesses = view.roundPlayers.filter((id) => id !== accomplice);
+  const witnesses = [...view.roundPlayers.filter((id) => id !== accomplice), ...(scenes[JURY] ? [JURY] : [])];
+  const votes = [...Object.entries(accusations), ...(result.jury?.accused ? [[JURY, result.jury.accused] as const] : [])];
   const [chosen, setChosen] = useState<string | null>(null);
   const [start] = useState(pageNow);
   const t = useTicking(pageNow, FRAME_MS) - start;
@@ -262,7 +329,7 @@ function ReplayScreen({ view, replay, send, stage }: { view: View; replay: Repla
       </header>
       <div className="versions">
         <figure><Crime scene={truth} t={time} /><figcaption>What really happened</figcaption></figure>
-        <figure><Crime scene={scene} t={time} /><figcaption>What {nameIn(view, shown)} saw</figcaption></figure>
+        <figure><Crime scene={scene} t={time} /><figcaption>{nameIn(view, shown)}’s version</figcaption></figure>
       </div>
       <div className="row wrap" role="group" aria-label="Whose version to show">
         {witnesses.map((id) => <button key={id} className="quiet" aria-pressed={shown === id} onClick={() => setChosen(id)}>{nameIn(view, id)}</button>)}
@@ -282,13 +349,8 @@ function ReplayScreen({ view, replay, send, stage }: { view: View; replay: Repla
           );
         })}
       </ul>
-      <p className="small votes">{Object.entries(accusations).map(([from, to]) => `${nameIn(view, from)} accused ${nameIn(view, to)}`).join(". ")}</p>
-      {!stage && (
-        <div className="row">
-          <button className="big" disabled={view.players.length < MIN_PLAYERS} onClick={() => send({ t: "start" })}>Another crime</button>
-          <button className="quiet" onClick={() => send({ t: "leave" })}>Leave</button>
-        </div>
-      )}
+      <p className="small votes">{votes.map(([from, to]) => `${nameIn(view, from)} accused ${nameIn(view, to)}`).join(". ")}</p>
+      {children}
     </main>
   );
 }

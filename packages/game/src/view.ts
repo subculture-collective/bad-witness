@@ -1,8 +1,8 @@
-import { sceneFor, type Question } from "./case.ts";
+import { JURY, sceneFor, type Question } from "./case.ts";
 import type { FactId, Scene } from "./facts.ts";
-import type { Phase, Picks, Player, Result, Room } from "./room.ts";
+import { hasJury, type Phase, type Picks, type Player, type Result, type Room } from "./room.ts";
 
-export type Audience = { kind: "player"; id: string } | { kind: "stage" };
+export type Audience = { kind: "player"; id: string } | { kind: "stage" } | { kind: "jury" };
 
 export type CaseFile = { fact: FactId; truth: string; falseVersion: string | null }[];
 
@@ -17,6 +17,10 @@ export type View = {
   picks: Picks;
   /** Who has voted. Whom they accused stays hidden until the replay. */
   voted: string[];
+  /** The public code for viewers, while a jury is open. */
+  juryCode: string | null;
+  /** Whether the jury votes in this round. */
+  juryVotes: boolean;
   me: Me | null;
   replay: Replay | null;
 };
@@ -32,6 +36,7 @@ export type Me = {
 export type Replay = {
   truth: Scene;
   accomplice: string;
+  /** By player id, and `JURY` when it took part. */
   scenes: Record<string, Scene>;
   accusations: Record<string, string>;
   result: Result;
@@ -44,7 +49,10 @@ export type Replay = {
  */
 export function viewFor(room: Room, audience: Audience): View {
   const { phase, dealt } = room;
-  const asked = phase === "report" || phase === "accuse" || phase === "replay";
+  const asked = phase !== "lobby" && phase !== "role" && phase !== "watch";
+  // Viewers see the players' picks on the stream. Leaving them out keeps thousands
+  // of viewers from being sent every click.
+  const viewer = audience.kind === "jury";
   return {
     phase,
     round: room.round,
@@ -53,9 +61,11 @@ export function viewFor(room: Room, audience: Audience): View {
     startedAt: room.startedAt,
     deadline: room.deadline,
     questions: asked && dealt ? dealt.questions : [],
-    picks: room.picks,
-    voted: Object.keys(room.accusations).sort(),
-    me: audience.kind === "player" ? meFor(room, audience.id) : null,
+    picks: viewer ? {} : room.picks,
+    voted: viewer ? [] : Object.keys(room.accusations).sort(),
+    juryCode: room.juryCode,
+    juryVotes: hasJury(room),
+    me: audience.kind === "player" ? meFor(room, audience.id) : viewer ? juryOf(room) : null,
     replay: phase === "replay" ? replayOf(room) : null,
   };
 }
@@ -82,13 +92,24 @@ function meFor(room: Room, id: string): Me {
   };
 }
 
+/**
+ * What every viewer sees. The crime stays available through the report, because
+ * a stream runs late and people arrive in the middle.
+ */
+function juryOf(room: Room): Me | null {
+  const { phase, dealt } = room;
+  if (!dealt || !hasJury(room)) return null;
+  const scene = phase === "watch" || phase === "report" ? sceneFor(dealt, JURY) : null;
+  return { id: JURY, role: "witness", scene, caseFile: null, accused: null };
+}
+
 function replayOf(room: Room): Replay | null {
   const { dealt, result } = room;
   if (!dealt || !result) return null;
   return {
     truth: dealt.truth,
     accomplice: dealt.accomplice,
-    scenes: Object.fromEntries(room.roundPlayers.map((id) => [id, sceneFor(dealt, id)])),
+    scenes: Object.fromEntries(Object.keys(dealt.altered).map((id) => [id, sceneFor(dealt, id)])),
     accusations: room.accusations,
     result,
   };

@@ -4,6 +4,9 @@ import { Crime, CRIME_MS, FRAME_MS } from "./art/Crime.tsx";
 import { useTicking } from "./connection.ts";
 
 const now = () => performance.now();
+const ROOM_CODE_LENGTH = 5;
+/** Viewers of a stream have a longer code. */
+const JURY_CODE_LENGTH = 6;
 
 export function Home() {
   const [code, setCode] = useState("");
@@ -26,6 +29,7 @@ export function Home() {
   const join = async (event: FormEvent) => {
     event.preventDefault();
     setProblem(null);
+    if (code.length === JURY_CODE_LENGTH) return location.assign(`/j/${code}`);
     const res = await fetch(`/api/rooms/${code}`).catch(() => null);
     if (res?.ok) location.assign(`/r/${code}`);
     else setProblem(res?.status === 404 ? `There is no room ${code}. Check the letters.` : "Could not reach that room. Try again.");
@@ -39,10 +43,10 @@ export function Home() {
         <p>Watch the crime together. Argue about what you saw. One of you is lying, and the rest of you are wrong about something.</p>
         <button className="big" onClick={create} disabled={busy}>Open a room</button>
         <form onSubmit={join}>
-          <label htmlFor="code">Have a room code?</label>
+          <label htmlFor="code">Have a code?</label>
           <div className="row">
-            <input id="code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 5))} placeholder="ABCDE" autoComplete="off" autoCapitalize="characters" spellCheck={false} />
-            <button disabled={code.length !== 5}>Join</button>
+            <input id="code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, JURY_CODE_LENGTH))} placeholder="ABCDE" autoComplete="off" autoCapitalize="characters" spellCheck={false} />
+            <button disabled={code.length < ROOM_CODE_LENGTH}>Join</button>
           </div>
         </form>
         {problem && <p role="alert" className="problem">{problem}</p>}

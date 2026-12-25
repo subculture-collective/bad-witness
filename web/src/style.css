@@ -81,6 +81,11 @@ input { background: #fff; color: var(--ink); width: 100%; min-width: 0; font-siz
 .backers { display: flex; flex-wrap: wrap; gap: 0.25rem; }
 .backers span { background: var(--ink); color: var(--cream); font-size: 0.74rem; padding: 0.05rem 0.4rem; border-radius: 3px; }
 
+.backers .jury { background: var(--alarm); color: #fff; }
+.streaming { background: var(--dusk); padding: 1rem; border-radius: 4px; display: grid; gap: 0.7rem; }
+.streaming h2 { margin: 0; }
+.jury-rules { max-width: 34rem; }
+
 .suspects { display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
 .suspect { background: var(--cream); color: var(--ink); min-height: 92px; padding: 0.8rem; border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .suspect-name { font-size: 1.25rem; font-weight: 700; }
@@ -100,6 +105,8 @@ input { background: #fff; color: var(--ink); width: 100%; min-width: 0; font-siz
 .stage h2 { font-size: 1em; }
 .stage .timer { font-size: 2.2em; }
 .stage .code { font-size: 4.5em; }
+.stage .qr { flex-basis: 15em; }
+.stage .jury-link { position: fixed; right: 2.4em; bottom: 1em; }
 .stage .versions { justify-content: center; grid-template-columns: repeat(2, minmax(0, 88dvh)); }
 .stage .votes, .stage .wrap { display: none; }
 .stage .mistakes { min-height: 2.9em; }

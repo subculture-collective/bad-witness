@@ -1,30 +1,32 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { ANIMALS, dealCase, sceneFor, viewFor, type Room } from "../src/index.ts";
+import { ANIMALS, dealCase, JURY, sceneFor, viewFor, type Audience, type Room } from "../src/index.ts";
 import { endPhase, started } from "./helpers.ts";
 
 /** Every state of a round before the replay, with some picks and votes made. */
-function secretStates(seed: string, count: number): Room[] {
-  const role = started(count, seed);
+function secretStates(seed: string, count: number, jury: boolean): Room[] {
+  const role = started(count, seed, jury);
   const watch = endPhase(role);
   const report = endPhase(watch);
   const { fact, options } = report.dealt!.questions[0]!;
   const picked: Room = { ...report, picks: { p1: { [fact]: options[0]! } } };
   const accuse = endPhase(picked);
-  return [role, watch, report, picked, accuse, { ...accuse, accusations: { p1: "p2" } }];
+  const accused: Room = { ...accuse, accusations: { p1: "p2" } };
+  return [role, watch, report, picked, accuse, accused, ...(jury ? [endPhase(accused)] : [])];
 }
 
 const everyRound = (check: (room: Room) => void): Promise<void> =>
   fc.assert(
-    fc.property(fc.string(), fc.integer({ min: 4, max: 8 }), (seed, count) => secretStates(seed, count).forEach(check)),
+    fc.property(fc.string(), fc.integer({ min: 4, max: 8 }), fc.boolean(), (seed, count, jury) => secretStates(seed, count, jury).forEach(check)),
     { numRuns: 300 },
   );
 
 describe("what may leave the server before the replay", () => {
-  it("shows an innocent player exactly what they would see if their version were true", async () => {
+  it("shows an innocent player and the jury exactly what they would see if their version were true", async () => {
     await everyRound((room) => {
       const dealt = room.dealt!;
-      for (const id of room.roundPlayers.filter((p) => p !== dealt.accomplice)) {
+      const voters = Object.keys(dealt.altered);
+      for (const id of voters.filter((p) => p !== dealt.accomplice)) {
         const other = room.roundPlayers.find((p) => p !== id && p !== dealt.accomplice)!;
         const imagined: Room = {
           ...room,
@@ -33,10 +35,10 @@ describe("what may leave the server before the replay", () => {
             truth: sceneFor(dealt, id),
             accomplice: other,
             falseVersions: {},
-            altered: Object.fromEntries(room.roundPlayers.map((p) => [p, []])),
+            altered: Object.fromEntries(voters.map((p) => [p, []])),
           },
         };
-        const audience = { kind: "player", id } as const;
+        const audience: Audience = id === JURY ? { kind: "jury" } : { kind: "player", id };
         expect(viewFor(room, audience)).toEqual(viewFor(imagined, audience));
       }
     });
@@ -44,7 +46,7 @@ describe("what may leave the server before the replay", () => {
 
   it("shows the stage nothing that depends on the case beyond the questions", async () => {
     await everyRound((room) => {
-      const swapped = { ...dealCase("unrelated", room.roundPlayers), questions: room.dealt!.questions };
+      const swapped = { ...dealCase("unrelated", room.roundPlayers, room.juryCode !== null), questions: room.dealt!.questions };
       expect(viewFor(room, { kind: "stage" })).toEqual(viewFor({ ...room, dealt: swapped }, { kind: "stage" }));
     });
   });
@@ -52,7 +54,7 @@ describe("what may leave the server before the replay", () => {
   it("holds the questions back until the crime is over", async () => {
     await everyRound((room) => {
       const early = room.phase === "role" || room.phase === "watch";
-      for (const audience of [{ kind: "stage" } as const, { kind: "player", id: room.dealt!.accomplice } as const]) {
+      for (const audience of [{ kind: "stage" } as const, { kind: "jury" } as const, { kind: "player", id: room.dealt!.accomplice } as const]) {
         expect(viewFor(room, audience).questions.length).toBe(early ? 0 : 6);
       }
     });
@@ -63,6 +65,16 @@ describe("what may leave the server before the replay", () => {
       for (const id of room.roundPlayers) {
         expect(viewFor(room, { kind: "player", id }).me!.scene !== null).toBe(room.phase === "watch");
       }
+    });
+  });
+
+  it("shows viewers one shared version, and never the players' picks or votes", async () => {
+    await everyRound((room) => {
+      const view = viewFor(room, { kind: "jury" });
+      expect(view.picks).toEqual({});
+      expect(view.voted).toEqual([]);
+      const playing = room.juryCode !== null && (room.phase === "watch" || room.phase === "report");
+      expect(view.me?.scene ?? null).toEqual(playing ? sceneFor(room.dealt!, JURY) : null);
     });
   });
 });
@@ -81,8 +93,9 @@ describe("the accomplice's case file", () => {
 });
 
 it("reveals everyone's version at the replay", () => {
-  const replay = viewFor(endPhase(secretStates("end", 6)[4]!), { kind: "stage" }).replay!;
-  expect(Object.keys(replay.scenes)).toHaveLength(6);
+  const replay = viewFor(endPhase(secretStates("end", 6, true).at(-1)!), { kind: "stage" }).replay!;
+  expect(Object.keys(replay.scenes)).toHaveLength(7);
+  expect(replay.scenes[JURY]).not.toEqual(replay.truth);
   expect(replay.scenes[replay.accomplice]).toEqual(replay.truth);
   expect(ANIMALS).toContain(replay.truth.thiefAnimal);
 });
