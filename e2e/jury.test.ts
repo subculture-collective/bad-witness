@@ -66,10 +66,10 @@ it("lets viewers watch their version and vote as one witness", async () => {
   await shot(phone, "j3-report-phone", true);
 
   await game.advance(code);
-  for (const [i, page] of pages.entries()) await page.getByRole("button", { name: NAMES[(i + 1) % 4]! }).click();
+  for (const [i, page] of pages.entries()) await page.locator(".suspect", { hasText: NAMES[(i + 1) % 4]! }).click();
   for (const page of [...pages, stage]) await page.getByRole("heading", { name: "The jury is deciding" }).waitFor();
   await shot(stage, "j4-deciding-stage");
-  for (const viewer of [desk, phone]) await viewer.getByRole("button", { name: "Cy", exact: true }).click();
+  for (const viewer of [desk, phone]) await viewer.locator(".suspect", { hasText: "Cy" }).click();
   await phone.locator(".suspect[aria-pressed=true]").waitFor();
   await desk.locator(".suspect[aria-pressed=true]").waitFor();
   await shot(phone, "j4-accuse-phone");

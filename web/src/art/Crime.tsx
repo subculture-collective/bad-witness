@@ -1,5 +1,5 @@
-import { memo } from "react";
-import { LOCATION_FILES, type Scene, type StreetScene } from "@bad-witness/game";
+import { memo, type ReactNode } from "react";
+import { LOCATION_FILES, type LocationFile, type Scene, type StreetScene } from "@bad-witness/game";
 import { Drawn } from "./Drawn.tsx";
 import { Street } from "./Street.tsx";
 
@@ -18,16 +18,24 @@ const Blinds = memo(function Blinds() {
 });
 
 /** The whole crime at one moment. It depends only on the scene and the time, so versions replay in step. */
-export function Crime({ scene, t, className }: { scene: Scene; t: number; className?: string }) {
-  const file = LOCATION_FILES[scene.location ?? ""];
+export function Crime({ scene, t, className, editing, children }: {
+  scene: Scene;
+  t: number;
+  className?: string;
+  /** The editor's unsaved copy of the location. */
+  editing?: LocationFile | undefined;
+  children?: ReactNode;
+}) {
+  const file = editing ?? LOCATION_FILES[scene.location ?? ""];
   return (
     <svg className={`crime ${className ?? ""}`} viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="img" aria-label={file?.description ?? "A robbery on a rainy street"}>
       <defs>
         <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0.55" stopColor="#0d0b1a" stopOpacity="0" /><stop offset="1" stopColor="#0d0b1a" stopOpacity="0.4" /></linearGradient>
       </defs>
-      {file ? <Drawn file={file} scene={scene} t={t} /> : <Street scene={scene as StreetScene} t={t} />}
+      {file ? <Drawn file={file} scene={scene} t={t} marked={editing !== undefined} /> : <Street scene={scene as StreetScene} t={t} />}
       <rect className="flat" width={1600} height={900} fill="url(#night)" />
       <Blinds />
+      {children}
     </svg>
   );
 }

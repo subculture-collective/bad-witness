@@ -39,7 +39,7 @@ const colorOf = (choice: Choice, scene: Scene): string => {
   return name in PAPER ? paper(name) : name;
 };
 
-const now = (moving: Moving | undefined, t: number, rest: number): number =>
+export const now = (moving: Moving | undefined, t: number, rest: number): number =>
   moving === undefined ? rest : typeof moving === "number" ? moving : along(t, moving);
 
 export function transformOf(place: Placement = {}, waves: readonly Wave[] = [], t: number): string {
@@ -63,12 +63,19 @@ function isStill(item: Item): boolean {
   return known;
 }
 
-type PieceProps = { item: Item; file: LocationFile; scene: Scene; t: number };
+type PieceProps = {
+  item: Item;
+  file: LocationFile;
+  scene: Scene;
+  t: number;
+  /** Where the item is in the file, such as "4.0". Only the editor marks items with it. */
+  path?: string | undefined;
+};
 
-const Piece = memo(function Piece({ item, file, scene, t }: PieceProps) {
+const Piece = memo(function Piece({ item, file, scene, t, path }: PieceProps) {
   const { draw, show, holding, mirror, lift = 7 } = item;
   if (show && !show.some(([from, until]) => t >= from && t < until)) return null;
-  const held = holding && <Pieces items={holding} file={file} scene={scene} t={t} />;
+  const held = holding && <Pieces items={holding} file={file} scene={scene} t={t} path={path} />;
   const color = item.color ? colorOf(item.color, scene) : "#ff00ff";
   const part = (set: string, value: Choice, fill: string): ReactNode => {
     const name = pick(value, scene);
@@ -86,15 +93,17 @@ const Piece = memo(function Piece({ item, file, scene, t }: PieceProps) {
     drawn = <>{picture && (lift ? <Cut lift={lift}>{picture}</Cut> : picture)}{held}</>;
   }
   const placed = <g transform={`${transformOf(item.at, item.waves, t)}${item.flip ? "scale(-1 1)" : ""}`}>{drawn}</g>;
-  if (!mirror || scene[mirror.fact] !== mirror.is) return placed;
-  return <g transform={`translate(${2 * mirror.about} 0) scale(-1 1)`}>{placed}</g>;
+  const turned = mirror && scene[mirror.fact] === mirror.is ? <g transform={`translate(${2 * mirror.about} 0) scale(-1 1)`}>{placed}</g> : placed;
+  return path === undefined ? turned : <g data-path={path}>{turned}</g>;
 });
 
-function Pieces({ items, ...rest }: Omit<PieceProps, "item"> & { items: readonly Item[] }) {
-  return items.map((item, i) => <Piece key={i} item={item} {...rest} t={isStill(item) ? 0 : rest.t} />);
+function Pieces({ items, path, ...rest }: Omit<PieceProps, "item"> & { items: readonly Item[] }) {
+  return items.map((item, i) => (
+    <Piece key={i} item={item} {...rest} t={isStill(item) ? 0 : rest.t} path={path === undefined ? undefined : path ? `${path}.${i}` : `${i}`} />
+  ));
 }
 
 /** Draws a location that is a file instead of code. */
-export function Drawn({ file, scene, t }: { file: LocationFile; scene: Scene; t: number }) {
-  return <Pieces items={file.items} file={file} scene={scene} t={t} />;
+export function Drawn({ file, scene, t, marked }: { file: LocationFile; scene: Scene; t: number; marked?: boolean }) {
+  return <Pieces items={file.items} file={file} scene={scene} t={t} path={marked ? "" : undefined} />;
 }

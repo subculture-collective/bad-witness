@@ -81,7 +81,7 @@ it("plays a round from an empty room to the replay", async () => {
   await advance();
   for (const [i, page] of pages.entries()) {
     const target = i === accomplice ? innocent : accomplice;
-    await page.getByRole("button", { name: NAMES[target]! }).click();
+    await page.locator(".suspect", { hasText: NAMES[target]! }).click();
     if (i === 2) await shot(ana, "6-accuse");
   }
   for (const page of [...pages, stage]) {

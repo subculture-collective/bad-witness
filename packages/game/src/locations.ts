@@ -1,5 +1,5 @@
 import { ANIMALS, COLORS, STREET_FACTS, type FactId, type Facts, type Scene } from "./facts.ts";
-import platform from "./locations/platform.json" with { type: "json" };
+import ready from "./locations/index.ts";
 
 /** Time in milliseconds and the value at that time, in order. Values ease from one stop to the next. */
 export type Stops = [time: number, value: number][];
@@ -37,7 +37,7 @@ export type Item = {
   holding?: Item[];
 };
 
-/** A location made of data. */
+/** A location made of data. The scene editor (pnpm dev:web, then /editor.html) writes these files. */
 export type LocationFile = {
   id: string;
   name: string;
@@ -50,7 +50,7 @@ export type LocationFile = {
   items: Item[];
 };
 
-const FILES = [platform] as unknown as LocationFile[];
+const FILES = ready as unknown as LocationFile[];
 
 /** Adds what "colors" and "animals" stand for. No two characters in a scene are the same animal. */
 export function readFacts(file: LocationFile): Facts {
