@@ -1,32 +1,38 @@
 import { fileURLToPath } from "node:url";
 import { chromium, devices, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, expect } from "vitest";
+import { startFakeTwitch, type FakeTwitch } from "../server/test/fake-twitch.ts";
 import { freshDatabase, startServer, type Running } from "../server/test/harness.ts";
 
 const webDir = fileURLToPath(new URL("../web/dist", import.meta.url));
 
 /** A server with its own database and clock, and a browser to visit it with. Set SHOTS=<folder> to keep pictures. */
-export function useGame() {
+export function useGame(people?: Parameters<typeof startFakeTwitch>[0]) {
   const clock = { now: Date.now() };
   const problems: string[] = [];
   let database: Awaited<ReturnType<typeof freshDatabase>>;
   let server: Running;
   let browser: Browser;
+  let twitch: FakeTwitch | undefined;
 
   beforeAll(async () => {
     database = await freshDatabase();
-    server = await startServer(database.url, clock, { webDir });
+    if (people) twitch = await startFakeTwitch(people);
+    server = await startServer(database.url, clock, { webDir, twitch: twitch?.options });
     browser = await chromium.launch();
   });
   afterAll(async () => {
     await browser?.close();
     await server?.stop();
+    await twitch?.stop();
     await database?.drop();
   });
 
   return {
     /** Errors thrown in any page. */
     problems,
+    /** Chooses who is logged in to the fake Twitch. */
+    onTwitchAs(id: string) { twitch!.state.visitor = id; },
     get base() { return `http://${server.origin}`; },
     async person(name: string, phone: boolean): Promise<Page> {
       const context = await browser.newContext(phone ? devices["iPhone 13"] : { viewport: { width: 1280, height: 720 } });
@@ -46,7 +52,7 @@ export function useGame() {
       const port = Number(server.origin.split(":")[1]);
       await server.stop();
       await whileDown();
-      server = await startServer(database.url, clock, { webDir, port });
+      server = await startServer(database.url, clock, { webDir, port, twitch: twitch?.options });
     },
     async shot(page: Page, name: string, fullPage = false): Promise<void> {
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage });

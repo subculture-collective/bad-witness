@@ -11,7 +11,7 @@ h1 { font-size: clamp(1.5rem, 5vw, 2.4rem); margin: 0; }
 h2 { font-size: 1.05rem; margin: 0 0 0.6rem; }
 p { margin: 0; }
 .small { font-size: 0.85rem; opacity: 0.8; }
-button, .button, input { font: inherit; border-radius: 4px; border: 0; min-height: 48px; padding: 0.5rem 1rem; }
+button, .button, input, select { font: inherit; border-radius: 4px; border: 0; min-height: 48px; padding: 0.5rem 1rem; }
 button, .button {
   background: var(--cream); color: var(--ink); font-weight: 700; cursor: pointer; text-decoration: none;
   display: inline-flex; align-items: center; justify-content: center; box-shadow: 4px 5px 0 #0d0b1a88; touch-action: manipulation;
@@ -84,7 +84,10 @@ input { background: #fff; color: var(--ink); width: 100%; min-width: 0; font-siz
 .backers .jury { background: var(--alarm); color: #fff; }
 .streaming { background: var(--dusk); padding: 1rem; border-radius: 4px; display: grid; gap: 0.7rem; }
 .streaming h2 { margin: 0; }
+.who { display: grid; gap: 0.35rem; max-width: 26rem; }
+select { background: #fff; color: var(--ink); width: 100%; }
 .jury-rules { max-width: 34rem; }
+a:not(.button) { color: var(--lamp); }
 
 .suspects { display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
 .suspect { background: var(--cream); color: var(--ink); min-height: 92px; padding: 0.8rem; border-radius: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; }

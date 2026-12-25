@@ -1,5 +1,6 @@
 import { JURY, sceneFor, type Question } from "./case.ts";
 import type { FactId, Scene } from "./facts.ts";
+import type { JuryRule } from "./jury.ts";
 import { hasJury, type Phase, type Picks, type Player, type Result, type Room } from "./room.ts";
 
 export type Audience = { kind: "player"; id: string } | { kind: "stage" } | { kind: "jury" };
@@ -19,6 +20,7 @@ export type View = {
   voted: string[];
   /** The public code for viewers, while a jury is open. */
   juryCode: string | null;
+  juryRule: JuryRule | null;
   /** Whether the jury votes in this round. */
   juryVotes: boolean;
   me: Me | null;
@@ -64,6 +66,7 @@ export function viewFor(room: Room, audience: Audience): View {
     picks: viewer ? {} : room.picks,
     voted: viewer ? [] : Object.keys(room.accusations).sort(),
     juryCode: room.juryCode,
+    juryRule: room.juryRule,
     juryVotes: hasJury(room),
     me: audience.kind === "player" ? meFor(room, audience.id) : viewer ? juryOf(room) : null,
     replay: phase === "replay" ? replayOf(room) : null,

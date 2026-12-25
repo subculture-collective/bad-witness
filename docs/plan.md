@@ -97,8 +97,24 @@ account.
 - The jury has its own code. While it is open, the OBS page shows that code and
   never the room's, so viewers cannot take a seat in the game.
 - Votes are rows in PostgreSQL. The journal records only how the jury voted as one.
-- One vote per browser, at most 30 per network address and 2,000 viewers per room.
-  Someone determined can still vote several times until Twitch login exists.
+- At most 2,000 viewers per room. Without a login it is one vote per browser and at
+  most 30 per network address, so someone determined can vote several times.
+
+#### Twitch login
+
+A player who opens a jury can limit it to people on Twitch, to followers of their
+channel or to its subscribers. They log in to prove which channel is theirs.
+
+- **No accounts and no stored access.** The server asks Twitch one question and
+  revokes the token. A viewer leaves with a pass: a keyed hash of their account and
+  the jury's code. The same account always gets the same pass, so it has one vote on
+  any number of devices, and a pass is worthless on any other jury.
+- The channel's name is stored with the room and deleted with it. Nothing about a
+  viewer's account is stored.
+- Passes are checked by computing them again, so they survive a restart. Changing
+  the Twitch client secret ends them, and viewers log in again.
+- Without Twitch settings the choice is hidden and juries are open to anyone with
+  the link.
 
 A player who opens the jury page learns one more witness's version. That is accepted
 for the same reason as screenshots, below.
@@ -156,9 +172,8 @@ one kind of question is always easy.
 In order:
 
 1. **Viewer jury.** Built, see above.
-2. **Twitch login.** Optional for hosts, to open a jury for their channel and
-   limit it to followers or subscribers. For viewers, one vote per account.
-   Needs: the jury.
+2. **Twitch login.** Built and tested against a fake Twitch. Needs: a registered
+   Twitch application, see the README.
 3. **More scenes and a scene editor.** First an internal editor for adding parts
    and locations without code. Opening it to players needs review and reporting
    tools for what they upload.

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ClientMessage, JuryStatus, ServerMessage, View } from "@bad-witness/game";
+import { storedPass } from "./login.ts";
 
 export type Status = "connecting" | "open" | "lost" | "missing" | "full";
 export type Ballot = { round: number; votes: Record<string, string> };
@@ -8,8 +9,10 @@ export type RoomLink = {
   view: View | null;
   connected: string[];
   jury: JuryStatus | null;
-  /** A viewer's own votes. */
+  /** A viewer's own votes. Null until they are on the jury. */
   ballot: Ballot | null;
+  /** This jury wants a Twitch login first. */
+  needsLogin: boolean;
   notice: string | null;
   /** The server's clock, as a time this page can compare with deadlines. */
   serverNow(): number;
@@ -21,7 +24,7 @@ const JURY_FULL = 4409;
 const JUROR_KEY = "bad-witness:juror";
 const seatKey = (code: string) => `bad-witness:seat:${code}`;
 
-function storedSeat(code: string): string | null {
+export function storedSeat(code: string): string | null {
   try { return localStorage.getItem(seatKey(code)); } catch { return null; }
 }
 function storeSeat(code: string, token: string | null): void {
@@ -47,6 +50,7 @@ export function useRoom(code: string, kind: "play" | "stage" | "jury"): RoomLink
   const [status, setStatus] = useState<Status>("connecting");
   const [state, setState] = useState<{ view: View; connected: string[]; jury: JuryStatus | null } | null>(null);
   const [ballot, setBallot] = useState<Ballot | null>(null);
+  const [needsLogin, setNeedsLogin] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const socket = useRef<WebSocket | null>(null);
   const offset = useRef(0);
@@ -57,7 +61,7 @@ export function useRoom(code: string, kind: "play" | "stage" | "jury"): RoomLink
     let attempts = 0;
     let retry: ReturnType<typeof setTimeout> | undefined;
     let clearNotice: ReturnType<typeof setTimeout> | undefined;
-    token.current = kind === "play" ? storedSeat(code) : kind === "jury" ? jurorToken() : null;
+    token.current = kind === "play" ? storedSeat(code) : kind === "jury" ? storedPass(code) ?? jurorToken() : null;
 
     const open = () => {
       const scheme = location.protocol === "https:" ? "wss" : "ws";
@@ -80,6 +84,7 @@ export function useRoom(code: string, kind: "play" | "stage" | "jury"): RoomLink
           storeSeat(code, message.token);
         } else {
           if (message.code === "SEAT_GONE") { token.current = null; storeSeat(code, null); return; }
+          if (message.code === "LOGIN_NEEDED") return setNeedsLogin(true);
           setNotice(message.message);
           clearTimeout(clearNotice);
           clearNotice = setTimeout(() => setNotice(null), 4_000);
@@ -115,7 +120,7 @@ export function useRoom(code: string, kind: "play" | "stage" | "jury"): RoomLink
     if (socket.current?.readyState === WebSocket.OPEN) socket.current.send(JSON.stringify(message));
   }, [code]);
   const serverNow = useCallback(() => Date.now() + offset.current, []);
-  return { status, view: state?.view ?? null, connected: state?.connected ?? [], jury: state?.jury ?? null, ballot, notice, serverNow, send };
+  return { status, view: state?.view ?? null, connected: state?.connected ?? [], jury: state?.jury ?? null, ballot, needsLogin, notice, serverNow, send };
 }
 
 /** Re-renders every `ms` and returns the current value of `read`. */

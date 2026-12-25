@@ -2,11 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type
 import { renderSVG } from "uqr";
 import {
   COLORS, FACT_IDS, FACTS, JURY, MAX_PLAYERS, MIN_PLAYERS,
-  type ClientMessage, type JuryStatus, type Me, type Question, type Replay, type Scene, type View,
+  type ClientMessage, type JuryRule, type JuryStatus, type Me, type Question, type Replay, type Scene, type View,
 } from "@bad-witness/game";
 import { Crime, CRIME_MS, FRAME_MS } from "./art/Crime.tsx";
 import { paper } from "./art/palette.ts";
-import { useRoom, useTicking, type RoomLink } from "./connection.ts";
+import { storedSeat, useRoom, useTicking, type RoomLink } from "./connection.ts";
+import { LOGIN_PROBLEMS, logIn, loginResult } from "./login.ts";
 
 type Send = (message: ClientMessage) => void;
 const isColor = (value: string) => (COLORS as readonly string[]).includes(value);
@@ -171,6 +172,7 @@ function Lobby({ code, view, connected, jury, send, stage }: LobbyProps) {
           <p className="small">{forViewers ? "Join the jury" : "Join"} at {location.host}</p>
           <h1 className="code">{shownCode}</h1>
           {!stage && <CopyButton text={url} label="Copy invite link" />}
+          {forViewers && view.juryRule && <p>{juryOf(view.juryRule)}</p>}
           {forViewers && <p>{viewers(jury?.watching ?? 0)} on the jury.</p>}
         </div>
       </section>
@@ -204,18 +206,45 @@ function Lobby({ code, view, connected, jury, send, stage }: LobbyProps) {
 
 const juryUrl = (juryCode: string) => `${location.origin}/j/${juryCode}`;
 
+/** Who a jury is for, as a heading. */
+export function juryOf({ who, channel }: JuryRule): string {
+  return who === "twitch" ? "A jury for anyone on Twitch" : `A jury for ${who === "followers" ? "followers of" : "subscribers to"} ${channel.name}`;
+}
+
 function Streaming({ code, view, jury, send }: { code: string; view: View; jury: JuryStatus | null; send: Send }) {
+  const [canLogIn, setCanLogIn] = useState(false);
+  const [who, setWho] = useState<JuryRule["who"] | "anyone">("anyone");
+  const [problem, setProblem] = useState((loginResult && LOGIN_PROBLEMS[loginResult]) || "");
+  useEffect(() => {
+    fetch("/api/config").then((res) => res.json()).then((config: { twitch: boolean }) => setCanLogIn(config.twitch), () => {});
+  }, []);
+  const toggle = async () => {
+    const token = storedSeat(code);
+    if (view.juryCode || who === "anyone" || !token) return send({ t: "jury", open: !view.juryCode });
+    setProblem(await logIn({ room: code, token, who }));
+  };
   return (
     <section className="streaming">
       <h2>Streaming?</h2>
       <p>Show the OBS page, and play on a screen your viewers cannot see.</p>
       {view.juryCode
-        ? <p>{viewers(jury?.watching ?? 0)} on the jury. They see their own version of the crime, and together they count as one more honest witness.</p>
+        ? <p>{viewers(jury?.watching ?? 0)} on the jury. They see their own version of the crime, and together they count as one more honest witness.{view.juryRule && ` ${juryOf(view.juryRule)}.`}</p>
         : <p>Open a jury to let viewers play too. The OBS page then shows their link instead of your room code.</p>}
+      {problem && <p role="alert" className="problem">{problem}</p>}
+      {canLogIn && !view.juryCode && (
+        <label className="who">Who can vote
+          <select value={who} onChange={(e) => setWho(e.target.value as typeof who)}>
+            <option value="anyone">Anyone with the link</option>
+            <option value="twitch">Anyone on Twitch, one vote per account</option>
+            <option value="followers">Followers of my Twitch channel</option>
+            <option value="subscribers">Subscribers to my Twitch channel</option>
+          </select>
+        </label>
+      )}
       <div className="row wrap">
         <CopyButton text={`${location.origin}/r/${code}/stage`} label="Copy OBS link" quiet />
         {view.juryCode && <CopyButton text={juryUrl(view.juryCode)} label="Copy jury link" quiet />}
-        <button className="quiet" onClick={() => send({ t: "jury", open: !view.juryCode })}>{view.juryCode ? "Close the jury" : "Open a jury"}</button>
+        <button className="quiet" onClick={toggle}>{view.juryCode ? "Close the jury" : who === "anyone" ? "Open a jury" : "Log in with Twitch to open a jury"}</button>
       </div>
     </section>
   );

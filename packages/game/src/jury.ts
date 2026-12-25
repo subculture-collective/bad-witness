@@ -4,6 +4,12 @@ import { hasJury, plurality, RuleError, type Room } from "./room.ts";
 /** What the jury votes on besides the questions in the report. */
 export const WHO = "accomplice";
 
+/** Who may vote on a jury that asks for a Twitch login. */
+export type JuryRule = {
+  who: "twitch" | "followers" | "subscribers";
+  channel: { id: string; login: string; name: string };
+};
+
 /** How the jury voted as one voter. Tied or unanswered questions are missing. */
 export type JuryBallot = { picks: Partial<Record<FactId, string>>; accused: string | null };
 export type VoteCount = { question: string; option: string; count: number };

@@ -50,6 +50,20 @@ test:e2e` keeps a picture of every screen.
 To add something people can be asked about, add it to
 `packages/game/src/facts.ts` and draw it in `web/src/art`.
 
+## Twitch login
+
+Lets a streamer limit the jury to followers or subscribers. It is off until these
+three are set:
+
+| Variable | Value |
+|---|---|
+| `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET` | From an application registered at <https://dev.twitch.tv/console/apps> |
+| `PUBLIC_URL` | Where the site is, such as `https://badwitness.subcult.tv` |
+
+Give the application the redirect address `<PUBLIC_URL>/api/twitch/callback`. On
+Almaz the ID and secret go in `/srv/apps/bad-witness/.env`, and
+`deploy/compose.yml` sets the address. Tests use a fake Twitch and need none of this.
+
 ## Deploy
 
 `deploy/deploy.sh` builds the current commit on Almaz, starts it and checks the
