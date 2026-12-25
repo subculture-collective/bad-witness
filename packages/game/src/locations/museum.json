@@ -1,0 +1,382 @@
+{
+  "id": "museum",
+  "name": "Museum",
+  "description": "A break-in at a museum at night",
+  "facts": {
+    "thiefAnimal": {"subject":"thief","question":"What animal was the thief?","values":"animals"},
+    "thiefCoat": {"subject":"thief","question":"What color was the thief's coat?","values":"colors"},
+    "thiefHat": {
+      "subject": "thief",
+      "question": "What was the thief wearing on their head?",
+      "values": ["fedora","beanie","top hat","shower cap","traffic cone","bowler hat"]
+    },
+    "thiefHatColor": {"subject":"thief","question":"What color was the thing on the thief's head?","values":"colors"},
+    "wayIn": {
+      "subject": "heist",
+      "question": "What did the thief hang on to when coming through the roof?",
+      "values": ["rope","bed sheets","chandelier","bunch of balloons","umbrella"]
+    },
+    "exhibit": {
+      "subject": "heist",
+      "question": "What was stolen from the pedestal?",
+      "values": ["ancient vase","marble head","golden banana","dinosaur egg","crown jewels"]
+    },
+    "swap": {
+      "subject": "heist",
+      "question": "What did the thief leave on the pedestal instead?",
+      "values": ["pineapple","bowling ball","garden gnome","teddy bear","cheese"]
+    },
+    "pedestalColor": {"subject":"heist","question":"What color was the pedestal?","values":"colors"},
+    "guardAnimal": {"subject":"guard","question":"What animal was the guard?","values":"animals"},
+    "guardCoat": {"subject":"guard","question":"What color was the guard's coat?","values":"colors"},
+    "guardHolding": {"subject":"guard","question":"What was the guard holding?","values":["flashlight","butterfly net","donut","broom","walkie-talkie"]},
+    "artistAnimal": {"subject":"artist","question":"What animal was the artist?","values":"animals"},
+    "artistBeret": {"subject":"artist","question":"What color was the artist's beret?","values":"colors"},
+    "canvas": {"subject":"artist","question":"What was the artist painting?","values":["sunflower","sailing boat","apple","house","fried egg"]},
+    "skeleton": {"subject":"museum","question":"What was the big skeleton?","values":["dinosaur","giant snake","giant fish","mammoth"]},
+    "armorHolding": {"subject":"armor","question":"What was the suit of armor holding?","values":["sword","mop","tennis racket","giant fork","candy cane"]},
+    "featherColor": {"subject":"armor","question":"What color was the feather on the suit of armor?","values":"colors"},
+    "portrait": {"subject":"museum","question":"Who or what was in the big painting on the wall?","values":["cow","mushroom","teacup","castle","cat"]},
+    "curtainColor": {"subject":"museum","question":"What color were the curtains?","values":"colors"},
+    "carpetColor": {"subject":"museum","question":"What color was the carpet under the pedestal?","values":"colors"},
+    "bats": {"subject":"roof","question":"How many bats flew around?","values":["one","two","three","four","five"]},
+    "moon": {"subject":"roof","question":"What shape was the moon?","values":["full","half","crescent"]},
+    "escape": {
+      "subject": "escape",
+      "question": "What did the thief fly away on?",
+      "values": ["hot-air balloon","broomstick","magic carpet","paper plane","giant goose"]
+    },
+    "escapeColor": {"subject":"escape","question":"What color was the thing the thief flew away on?","values":"colors"},
+    "escapeSide": {"subject":"escape","question":"Which way did the thief fly away?","values":["left","right"]}
+  },
+  "parts": {
+    "wayIn": {
+      "rope": "<path d=\"M0 30V-1000\" fill=\"none\" stroke=\"#cf9a55\" stroke-width=\"13\"/><path class=\"flat\" d=\"M-6-20L6-34M-6-70L6-84M-6-120L6-134M-6-170L6-184M-6-220L6-234M-6-270L6-284M-6-320L6-334\" fill=\"none\" stroke=\"#8a5a2a\" stroke-width=\"4\" stroke-linecap=\"round\" /><path d=\"M-13 20H13L18 52H-18Z\" fill=\"#cf9a55\"/><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#fbf3e2\"/>",
+      "bed sheets": "<path d=\"M-10 30Q-34 -30-12 -86H12Q34 -30 10 30Z\" fill=\"#fbf3e2\"/><ellipse cx=\"0\" cy=\"-86\" rx=\"22\" ry=\"13\" fill=\"#fbf3e2\"/><path d=\"M-10 -90Q-34 -150-12 -206H12Q34 -150 10 -90Z\" fill=\"#8bd0e8\"/><ellipse cx=\"0\" cy=\"-206\" rx=\"22\" ry=\"13\" fill=\"#8bd0e8\"/><path d=\"M-10 -210Q-34 -270-12 -326H12Q34 -270 10 -210Z\" fill=\"#f7a8c9\"/><ellipse cx=\"0\" cy=\"-326\" rx=\"22\" ry=\"13\" fill=\"#f7a8c9\"/><path d=\"M-10 -330Q-34 -390-12 -446H12Q34 -390 10 -330Z\" fill=\"#fbf3e2\"/><ellipse cx=\"0\" cy=\"-446\" rx=\"22\" ry=\"13\" fill=\"#fbf3e2\"/><path d=\"M-10 -450Q-34 -510-12 -566H12Q34 -510 10 -450Z\" fill=\"#8bd0e8\"/><ellipse cx=\"0\" cy=\"-566\" rx=\"22\" ry=\"13\" fill=\"#8bd0e8\"/><path d=\"M-10 -570Q-34 -630-12 -686H12Q34 -630 10 -570Z\" fill=\"#f7a8c9\"/><ellipse cx=\"0\" cy=\"-686\" rx=\"22\" ry=\"13\" fill=\"#f7a8c9\"/><path d=\"M-10 -690Q-34 -750-12 -806H12Q34 -750 10 -690Z\" fill=\"#fbf3e2\"/><ellipse cx=\"0\" cy=\"-806\" rx=\"22\" ry=\"13\" fill=\"#fbf3e2\"/><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#fbf3e2\"/>",
+      "chandelier": "<path class=\"flat\" d=\"M0-60V-1000\" fill=\"none\" stroke=\"#8d939f\" stroke-width=\"7\" stroke-linecap=\"round\" /><path d=\"M-104-46Q-90 6 0 6Q90 6 104-46M-54-46Q-46-6 0-6Q46-6 54-46\" fill=\"none\" stroke=\"#d9b040\" stroke-width=\"11\"/><rect x=\"-12\" y=\"-74\" width=\"24\" height=\"92\" rx=\"8\" fill=\"#d9b040\"/><rect x=\"-111\" y=\"-76\" width=\"14\" height=\"32\" rx=\"2\" fill=\"#fbf3e2\"/><path d=\"M-104-104Q-91-86 -104-78Q-117-86 -104-104Z\" fill=\"#f0a02c\"/><rect x=\"-61\" y=\"-76\" width=\"14\" height=\"32\" rx=\"2\" fill=\"#fbf3e2\"/><path d=\"M-54-104Q-41-86 -54-78Q-67-86 -54-104Z\" fill=\"#f0a02c\"/><rect x=\"47\" y=\"-76\" width=\"14\" height=\"32\" rx=\"2\" fill=\"#fbf3e2\"/><path d=\"M54-104Q67-86 54-78Q41-86 54-104Z\" fill=\"#f0a02c\"/><rect x=\"97\" y=\"-76\" width=\"14\" height=\"32\" rx=\"2\" fill=\"#fbf3e2\"/><path d=\"M104-104Q117-86 104-78Q91-86 104-104Z\" fill=\"#f0a02c\"/><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#fbf3e2\"/>",
+      "bunch of balloons": "<path class=\"flat\" d=\"M0 0L-62-120M0 0L-6-150M0 0L56-124M0 0L24-200M0 0L-40-206\" fill=\"none\" stroke=\"#fbf3e2\" stroke-width=\"3\" stroke-linecap=\"round\" /><ellipse cx=\"-40\" cy=\"-236\" rx=\"34\" ry=\"42\" fill=\"#2f74d8\"/><ellipse cx=\"28\" cy=\"-240\" rx=\"34\" ry=\"42\" fill=\"#f7d021\"/><ellipse cx=\"-74\" cy=\"-150\" rx=\"34\" ry=\"42\" fill=\"#e8455f\"/><ellipse cx=\"68\" cy=\"-152\" rx=\"34\" ry=\"42\" fill=\"#3fa35a\"/><ellipse cx=\"-4\" cy=\"-172\" rx=\"34\" ry=\"42\" fill=\"#f0851b\"/><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#fbf3e2\"/>",
+      "umbrella": "<rect x=\"-5\" y=\"-170\" width=\"10\" height=\"176\" rx=\"0\" fill=\"#8d939f\"/><path d=\"M0 6Q0 34 20 30\" fill=\"none\" stroke=\"#805018\" stroke-width=\"10\"/><path d=\"M-122-128Q-112-232 0-236Q112-232 122-128Q92-152 61-128Q30-152 0-128Q-30-152-61-128Q-92-152-122-128Z\" fill=\"#7a3fb0\"/><path class=\"flat\" d=\"M0-234Q-46-190-61-128M0-234Q46-190 61-128\" fill=\"none\" stroke=\"#fbf3e2\" stroke-width=\"3\" stroke-linecap=\"round\" /><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#fbf3e2\"/>"
+    },
+    "exhibits": {
+      "ancient vase": "<path d=\"M-26-84Q-62-82-42-48M26-84Q62-82 42-48\" fill=\"none\" stroke=\"#c8643a\" stroke-width=\"9\"/><path d=\"M-24-112H24L16-88Q56-60 40-26L22 0H-22L-40-26Q-56-60-16-88Z\" fill=\"#c8643a\"/><g class=\"flat\"><path d=\"M-47-58H47L45-40H-45Z\" fill=\"#17151b\"/><path class=\"flat\" d=\"M-38-49l8-6 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10\" fill=\"none\" stroke=\"#fbf3e2\" stroke-width=\"3\" stroke-linecap=\"round\" /></g>",
+      "marble head": "<path d=\"M-34 0L-24-22H24L34 0Z\" fill=\"#c9ced8\"/><path d=\"M-30-62Q-34-114 4-114Q40-112 38-76L46-58L36-52Q38-28 16-28L18-18H-20L-18-36Q-30-44-30-62Z\" fill=\"#eef0f4\"/><path class=\"flat\" d=\"M20-78Q26-82 32-78M22-40H34M-22-84Q-30-104-10-104M-8-94Q-10-110 10-108M8-98Q14-110 28-100\" fill=\"none\" stroke=\"#8d939f\" stroke-width=\"4\" stroke-linecap=\"round\" /><circle class=\"flat\" cx=\"25\" cy=\"-70\" r=\"4\" fill=\"#17151b\"/>",
+      "golden banana": "<rect x=\"-34\" y=\"-14\" width=\"68\" height=\"14\" rx=\"3\" fill=\"#5b616e\"/><rect x=\"-5\" y=\"-34\" width=\"10\" height=\"22\" rx=\"0\" fill=\"#8d939f\"/><g transform=\"translate(0 -66) rotate(-28) scale(1.15)\"><path d=\"M-44-16Q-30 34 20 30Q46 24 48 4Q20 14-4-2Q-22-14-30-32Z\" fill=\"#f4c838\"/><path d=\"M-44-16L-30-32L-36-42L-50-30Z\" fill=\"#b8862a\"/><path class=\"flat\" d=\"M-26-6Q-8 18 24 18\" fill=\"none\" stroke=\"#fff3b8\" stroke-width=\"5\" stroke-linecap=\"round\" /></g>",
+      "dinosaur egg": "<path d=\"M-44 0Q-54-22-30-20Q-10-12 0-14Q16-12 34-20Q54-20 44 0Z\" fill=\"#a87b22\"/><ellipse cx=\"0\" cy=\"-60\" rx=\"38\" ry=\"50\" fill=\"#a8d5b0\"/><g class=\"flat\"><circle cx=\"-14\" cy=\"-78\" r=\"8\" fill=\"#4f8f68\"/><circle cx=\"12\" cy=\"-90\" r=\"6\" fill=\"#4f8f68\"/><circle cx=\"16\" cy=\"-58\" r=\"10\" fill=\"#4f8f68\"/><circle cx=\"-18\" cy=\"-46\" r=\"7\" fill=\"#4f8f68\"/><circle cx=\"2\" cy=\"-34\" r=\"6\" fill=\"#4f8f68\"/></g>",
+      "crown jewels": "<path d=\"M-50 0Q-54-30-34-28H34Q54-30 50 0Z\" fill=\"#7a2f8a\"/><path d=\"M-44-28L-52-92L-24-62L0-106L24-62L52-92L44-28Z\" fill=\"#f4c838\"/><circle cx=\"-52\" cy=\"-94\" r=\"7\" fill=\"#e8455f\"/><circle cx=\"0\" cy=\"-108\" r=\"8\" fill=\"#e8455f\"/><circle cx=\"52\" cy=\"-94\" r=\"7\" fill=\"#e8455f\"/><circle class=\"flat\" cx=\"-22\" cy=\"-42\" r=\"7\" fill=\"#2f74d8\"/><circle class=\"flat\" cx=\"0\" cy=\"-42\" r=\"8\" fill=\"#3fa35a\"/><circle class=\"flat\" cx=\"22\" cy=\"-42\" r=\"7\" fill=\"#2f74d8\"/>"
+    },
+    "swaps": {
+      "pineapple": "<path d=\"M0-70Q-34-92-38-124Q-14-108-10-92Q-12-122 2-138Q14-120 10-92Q18-108 40-120Q34-90 0-70Z\" fill=\"#3fa35a\"/><ellipse cx=\"0\" cy=\"-38\" rx=\"32\" ry=\"40\" fill=\"#e6a72c\"/><path class=\"flat\" d=\"M-26-56L18-4M-12-74L30-24M-30-32L-2-2M26-56L-18-4M12-74L-30-24M30-32L2-2\" fill=\"none\" stroke=\"#a86a1c\" stroke-width=\"3\" stroke-linecap=\"round\" />",
+      "bowling ball": "<circle cx=\"0\" cy=\"-46\" r=\"46\" fill=\"#2b3f8f\"/><circle class=\"flat\" cx=\"8\" cy=\"-66\" r=\"7\" fill=\"#17151b\"/><circle class=\"flat\" cx=\"26\" cy=\"-60\" r=\"7\" fill=\"#17151b\"/><circle class=\"flat\" cx=\"20\" cy=\"-44\" r=\"7\" fill=\"#17151b\"/><path class=\"flat\" d=\"M-30-58Q-24-76-10-80\" fill=\"none\" stroke=\"#8ea2e0\" stroke-width=\"6\" stroke-linecap=\"round\" />",
+      "garden gnome": "<path d=\"M-30 0Q-34-46-22-54H22Q34-46 30 0Z\" fill=\"#2f74d8\"/><circle cx=\"0\" cy=\"-62\" r=\"20\" fill=\"#efc09a\"/><path d=\"M-24-66Q-22-18 0-14Q22-18 24-66Q0-48-24-66Z\" fill=\"#f4f0e6\"/><path d=\"M-28-68Q0-78 28-68L4-128Z\" fill=\"#e02134\"/><circle class=\"flat\" cx=\"0\" cy=\"-62\" r=\"6\" fill=\"#e58a86\"/><circle class=\"flat\" cx=\"-9\" cy=\"-70\" r=\"3\" fill=\"#17151b\"/><circle class=\"flat\" cx=\"9\" cy=\"-70\" r=\"3\" fill=\"#17151b\"/>",
+      "teddy bear": "<circle cx=\"-24\" cy=\"-104\" r=\"13\" fill=\"#a86a34\"/><circle cx=\"24\" cy=\"-104\" r=\"13\" fill=\"#a86a34\"/><ellipse cx=\"0\" cy=\"-34\" rx=\"34\" ry=\"36\" fill=\"#a86a34\"/><circle cx=\"0\" cy=\"-82\" r=\"30\" fill=\"#a86a34\"/><circle cx=\"-34\" cy=\"-10\" r=\"14\" fill=\"#a86a34\"/><circle cx=\"34\" cy=\"-10\" r=\"14\" fill=\"#a86a34\"/><circle cx=\"-36\" cy=\"-48\" r=\"12\" fill=\"#a86a34\"/><circle cx=\"36\" cy=\"-48\" r=\"12\" fill=\"#a86a34\"/><ellipse class=\"flat\" cx=\"0\" cy=\"-74\" rx=\"14\" ry=\"11\" fill=\"#e3bd8d\"/><circle class=\"flat\" cx=\"0\" cy=\"-78\" r=\"5\" fill=\"#17151b\"/><circle class=\"flat\" cx=\"-12\" cy=\"-90\" r=\"4\" fill=\"#17151b\"/><circle class=\"flat\" cx=\"12\" cy=\"-90\" r=\"4\" fill=\"#17151b\"/>",
+      "cheese": "<path d=\"M-56 0V-40L40-78Q58-62 58-40V0Z\" fill=\"#f7d021\"/><path class=\"flat\" d=\"M-56-40H58\" fill=\"none\" stroke=\"#c99a14\" stroke-width=\"4\" stroke-linecap=\"round\" /><circle class=\"flat\" cx=\"-26\" cy=\"-18\" r=\"9\" fill=\"#c99a14\"/><circle class=\"flat\" cx=\"10\" cy=\"-24\" r=\"7\" fill=\"#c99a14\"/><circle class=\"flat\" cx=\"34\" cy=\"-12\" r=\"9\" fill=\"#c99a14\"/><circle class=\"flat\" cx=\"18\" cy=\"-54\" r=\"6\" fill=\"#c99a14\"/>"
+    },
+    "guardHolding": {
+      "flashlight": "<path class=\"flat\" d=\"M64-14L330-90V120L64 14Z\" fill=\"#fff2b0\" opacity=\"0.35\"/><rect x=\"-14\" y=\"-11\" width=\"56\" height=\"22\" rx=\"4\" fill=\"#5b616e\"/><path d=\"M38-11L66-22V22L38 11Z\" fill=\"#e02134\"/><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#fbf3e2\"/>",
+      "butterfly net": "<g transform=\"rotate(16)\"><rect x=\"-5\" y=\"-130\" width=\"10\" height=\"190\" rx=\"0\" fill=\"#cf9a55\"/><path d=\"M-40-170Q-46-60-8-76L40-170Z\" fill=\"#dfe9ee\"/><path class=\"flat\" d=\"M-34-140L20-150M-32-112L6-122M-20-168L-14-84M4-168L0-100\" fill=\"none\" stroke=\"#8d939f\" stroke-width=\"3\" stroke-linecap=\"round\" /><ellipse cx=\"0\" cy=\"-172\" rx=\"44\" ry=\"16\" fill=\"none\" stroke=\"#e02134\" stroke-width=\"9\"/></g><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#fbf3e2\"/>",
+      "donut": "<circle cx=\"16\" cy=\"-20\" r=\"42\" fill=\"#d9964a\"/><circle class=\"flat\" cx=\"16\" cy=\"-20\" r=\"36\" fill=\"#f7a8c9\"/><circle class=\"flat\" cx=\"16\" cy=\"-20\" r=\"13\" fill=\"#17151b\"/><path class=\"flat\" d=\"M-6-34l8 5M10-48l6 6M36-42l-4 8M42-18l-9-1M32 2l-5-7M4 4l3-8M-10-14l9 1\" fill=\"none\" stroke=\"#2f74d8\" stroke-width=\"6\" stroke-linecap=\"round\" /><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#fbf3e2\"/>",
+      "broom": "<g transform=\"rotate(-6)\"><rect x=\"-5\" y=\"-150\" width=\"10\" height=\"220\" rx=\"0\" fill=\"#cf9a55\"/><path d=\"M-18 62H18L36 128H-36Z\" fill=\"#e0b548\"/><path class=\"flat\" d=\"M-16 84L-22 124M0 84V124M16 84L22 124\" fill=\"none\" stroke=\"#a87b22\" stroke-width=\"4\" stroke-linecap=\"round\" /><rect x=\"-20\" y=\"54\" width=\"40\" height=\"14\" rx=\"3\" fill=\"#e02134\"/></g><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#fbf3e2\"/>",
+      "walkie-talkie": "<rect x=\"8\" y=\"-104\" width=\"9\" height=\"50\" rx=\"0\" fill=\"#17151b\"/><rect x=\"-20\" y=\"-58\" width=\"44\" height=\"84\" rx=\"7\" fill=\"#3fa35a\"/><g class=\"flat\"><rect x=\"-12\" y=\"-50\" width=\"28\" height=\"22\" rx=\"2\" fill=\"#cfe9f5\"/><path class=\"flat\" d=\"M-10-16H14M-10-6H14M-10 4H14\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"4\" stroke-linecap=\"round\" /></g><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#fbf3e2\"/>"
+    },
+    "canvases": {
+      "sunflower": "<rect x=\"-72\" y=\"-78\" width=\"144\" height=\"156\" fill=\"#fffaf0\"/><g class=\"flat\"><path class=\"flat\" d=\"M0 6V74\" fill=\"none\" stroke=\"#2f8a4a\" stroke-width=\"9\" stroke-linecap=\"round\" /><path d=\"M2 60Q38 58 44 30Q12 30 2 60Z\" fill=\"#2f8a4a\"/><ellipse cx=\"0\" cy=\"-54\" rx=\"13\" ry=\"22\" fill=\"#f7c021\" transform=\"rotate(0 0 -18)\"/><ellipse cx=\"0\" cy=\"-54\" rx=\"13\" ry=\"22\" fill=\"#f7c021\" transform=\"rotate(45 0 -18)\"/><ellipse cx=\"0\" cy=\"-54\" rx=\"13\" ry=\"22\" fill=\"#f7c021\" transform=\"rotate(90 0 -18)\"/><ellipse cx=\"0\" cy=\"-54\" rx=\"13\" ry=\"22\" fill=\"#f7c021\" transform=\"rotate(135 0 -18)\"/><ellipse cx=\"0\" cy=\"-54\" rx=\"13\" ry=\"22\" fill=\"#f7c021\" transform=\"rotate(180 0 -18)\"/><ellipse cx=\"0\" cy=\"-54\" rx=\"13\" ry=\"22\" fill=\"#f7c021\" transform=\"rotate(225 0 -18)\"/><ellipse cx=\"0\" cy=\"-54\" rx=\"13\" ry=\"22\" fill=\"#f7c021\" transform=\"rotate(270 0 -18)\"/><ellipse cx=\"0\" cy=\"-54\" rx=\"13\" ry=\"22\" fill=\"#f7c021\" transform=\"rotate(315 0 -18)\"/><circle cx=\"0\" cy=\"-18\" r=\"20\" fill=\"#6b4219\"/></g>",
+      "sailing boat": "<rect x=\"-72\" y=\"-78\" width=\"144\" height=\"156\" fill=\"#fffaf0\"/><g class=\"flat\"><rect x=\"-72\" y=\"34\" width=\"144\" height=\"44\" rx=\"0\" fill=\"#5fb4dc\"/><path d=\"M-50 22H50L32 50H-32Z\" fill=\"#a4613a\"/><rect x=\"-3\" y=\"-60\" width=\"6\" height=\"84\" rx=\"0\" fill=\"#17151b\"/><path d=\"M6-58L50 14H6Z\" fill=\"#e02134\"/><path d=\"M-6-44L-42 14H-6Z\" fill=\"#f0851b\"/></g>",
+      "apple": "<rect x=\"-72\" y=\"-78\" width=\"144\" height=\"156\" fill=\"#fffaf0\"/><g class=\"flat\"><path d=\"M0-26Q-50-50-54 6Q-46 62-14 56Q0 50 14 56Q46 62 54 6Q50-50 0-26Z\" fill=\"#d3283d\"/><path class=\"flat\" d=\"M0-26Q0-46 10-58\" fill=\"none\" stroke=\"#6b4219\" stroke-width=\"7\" stroke-linecap=\"round\" /><path d=\"M8-44Q34-68 50-48Q30-30 8-44Z\" fill=\"#3fa35a\"/></g>",
+      "house": "<rect x=\"-72\" y=\"-78\" width=\"144\" height=\"156\" fill=\"#fffaf0\"/><g class=\"flat\"><rect x=\"-72\" y=\"44\" width=\"144\" height=\"34\" rx=\"0\" fill=\"#3fa35a\"/><rect x=\"-42\" y=\"-14\" width=\"84\" height=\"62\" rx=\"0\" fill=\"#8bd0e8\"/><path d=\"M-56-10L0-58L56-10Z\" fill=\"#7a3fb0\"/><rect x=\"-12\" y=\"12\" width=\"24\" height=\"36\" rx=\"0\" fill=\"#805018\"/><rect x=\"-34\" y=\"0\" width=\"16\" height=\"16\" rx=\"0\" fill=\"#f7d021\"/><rect x=\"18\" y=\"0\" width=\"16\" height=\"16\" rx=\"0\" fill=\"#f7d021\"/></g>",
+      "fried egg": "<rect x=\"-72\" y=\"-78\" width=\"144\" height=\"156\" fill=\"#fffaf0\"/><g class=\"flat\"><ellipse cx=\"0\" cy=\"6\" rx=\"66\" ry=\"56\" fill=\"#4b5569\"/><path d=\"M-44 4Q-50-30-14-32Q10-48 30-24Q58-8 42 18Q36 46 2 40Q-38 44-44 4Z\" fill=\"#fff\"/><circle cx=\"0\" cy=\"2\" r=\"18\" fill=\"#f7a81c\"/></g>"
+    },
+    "skeletons": {
+      "dinosaur": "<path d=\"M-236-60Q-150-150-60-158Q30-168 80-220L120-282\" fill=\"none\" stroke=\"#efe6cf\" stroke-width=\"17\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-70 -154Q-90 -109 -72 -72M-44 -156Q-64 -111 -46 -74M-18 -158Q-38 -113 -20 -76M8 -164Q-12 -119 6 -82M34 -176Q14 -131 32 -94\" fill=\"none\" stroke=\"#efe6cf\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-76-150L-110-84L-70-42L-92-4H-56M-46-150L-30-80L-52-42L-36-4H2\" fill=\"none\" stroke=\"#efe6cf\" stroke-width=\"15\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M58-190L98-150L122-164\" fill=\"none\" stroke=\"#efe6cf\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M92-320Q150-346 214-304L226-276L150-268L212-256L206-242L130-246Q92-262 92-320Z\" fill=\"#efe6cf\"/><circle class=\"flat\" cx=\"134\" cy=\"-304\" r=\"12\" fill=\"#17151b\"/><path class=\"flat\" d=\"M160-274l8 12 8-12 8 12 8-12 8 12\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"3\" stroke-linecap=\"round\" />",
+      "giant snake": "<path d=\"M-236-20Q-150-150-70-60Q0 40 60-70Q110-190 40-240Q10-280 70-300\" fill=\"none\" stroke=\"#efe6cf\" stroke-width=\"19\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-206-60l-22-26M-206-60l24 22M-166-92l-12-30M-166-92l12 30M-122-90l12-28M-122-90l-16 28M-88-66l26-18M-88-66l-26 18M-40-22l22-24M-40-22l-18 26M4-10l-4-32M4-10l6 30M44-46l-28-16M44-46l28 18M76-100l-32-10M76-100l32 8M84-158l-32 6M84-158l32-10M62-214l-26 20M62-214l24-24\" fill=\"none\" stroke=\"#efe6cf\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M52-330Q120-348 180-306L186-288L110-290L176-272L168-260Q88-262 52-290Z\" fill=\"#efe6cf\"/><circle class=\"flat\" cx=\"104\" cy=\"-314\" r=\"10\" fill=\"#17151b\"/><path class=\"flat\" d=\"M186-280L214-290M186-280L212-268\" fill=\"none\" stroke=\"#e02134\" stroke-width=\"5\" stroke-linecap=\"round\" />",
+      "giant fish": "<path d=\"M-190-160H90\" fill=\"none\" stroke=\"#efe6cf\" stroke-width=\"17\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-190-160L-236-236M-190-160L-236-84M-236-236Q-206-160-236-84\" fill=\"none\" stroke=\"#efe6cf\" stroke-width=\"13\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-150-200V-120M-116-216V-104M-82-230V-90M-48-240V-80M-14-244V-76M20-240V-80M54-228V-92\" fill=\"none\" stroke=\"#efe6cf\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M84-240Q190-240 236-150L186-144L226-118Q170-70 84-80Q110-160 84-240Z\" fill=\"#efe6cf\"/><circle class=\"flat\" cx=\"152\" cy=\"-178\" r=\"14\" fill=\"#17151b\"/><path class=\"flat\" d=\"M150-122l10 10 10-10 10 10 10-10\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"3\" stroke-linecap=\"round\" /><path d=\"M-40-6L-20-76M20-6L0-76\" fill=\"none\" stroke=\"#efe6cf\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+      "mammoth": "<path d=\"M-196-206Q-100-290 40-250\" fill=\"none\" stroke=\"#efe6cf\" stroke-width=\"19\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-150 -232Q-176 -172 -154 -122M-116 -246Q-142 -186 -120 -136M-82 -254Q-108 -194 -86 -144M-48 -258Q-74 -198 -52 -148M-14 -258Q-40 -198 -18 -148M20 -252Q-6 -192 16 -142\" fill=\"none\" stroke=\"#efe6cf\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-190-206L-206-110L-190-4H-164M-150-190L-140-100L-154-4H-128M10-240L20-110L6-4H32M46-240L64-110L52-4H78\" fill=\"none\" stroke=\"#efe6cf\" stroke-width=\"16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-196-206L-226-150\" fill=\"none\" stroke=\"#efe6cf\" stroke-width=\"9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M44-300Q80-346 134-322Q168-296 156-240L132-214L108-150L86-160L92-226Q44-240 44-300Z\" fill=\"#efe6cf\"/><circle class=\"flat\" cx=\"122\" cy=\"-274\" r=\"13\" fill=\"#17151b\"/><path d=\"M120-196Q140-90 214-120Q250-150 228-196\" fill=\"none\" stroke=\"#fff\" stroke-width=\"17\" stroke-linecap=\"round\"/>"
+    },
+    "armorHolding": {
+      "sword": "<path d=\"M-9-10L-9-190L0-214L9-190L9-10Z\" fill=\"#dfe4ee\"/><rect x=\"-36\" y=\"-14\" width=\"72\" height=\"13\" rx=\"4\" fill=\"#d9b040\"/><rect x=\"-7\" y=\"0\" width=\"14\" height=\"38\" rx=\"3\" fill=\"#805018\"/><circle cx=\"0\" cy=\"42\" r=\"10\" fill=\"#d9b040\"/>",
+      "mop": "<rect x=\"-6\" y=\"-150\" width=\"12\" height=\"210\" rx=\"0\" fill=\"#cf9a55\"/><path d=\"M-34-168Q-60-250-30-226Q-18-262 0-232Q18-262 30-226Q60-250 34-168Z\" fill=\"#fbf3e2\"/><path class=\"flat\" d=\"M-22-176L-28-222M-6-176L-8-228M10-176L12-228M24-176L30-218\" fill=\"none\" stroke=\"#a9a498\" stroke-width=\"4\" stroke-linecap=\"round\" /><rect x=\"-34\" y=\"-176\" width=\"68\" height=\"16\" rx=\"4\" fill=\"#2f74d8\"/>",
+      "tennis racket": "<rect x=\"-8\" y=\"-76\" width=\"16\" height=\"116\" rx=\"5\" fill=\"#e02134\"/><ellipse cx=\"0\" cy=\"-138\" rx=\"46\" ry=\"62\" fill=\"none\" stroke=\"#e02134\" stroke-width=\"13\"/><path class=\"flat\" d=\"M-22-184V-92M0-194V-82M22-184V-92M-40-160H40M-42-138H42M-40-116H40\" fill=\"none\" stroke=\"#fbf3e2\" stroke-width=\"3\" stroke-linecap=\"round\" />",
+      "giant fork": "<path d=\"M-9 50L-7-90H7L9 50Z\" fill=\"#c9ced8\"/><path d=\"M-36-212H-24V-140H-6V-212H6V-140H24V-212H36V-126Q34-92 0-86Q-34-92-36-126Z\" fill=\"#c9ced8\"/>",
+      "candy cane": "<path d=\"M0 46V-160Q0-206 40-206Q78-204 76-160\" fill=\"none\" stroke=\"#fbf7ec\" stroke-width=\"30\" stroke-linecap=\"round\"/><path class=\"flat\" d=\"M0 46V-160Q0-206 40-206Q78-204 76-160\" fill=\"none\" stroke=\"#e02134\" stroke-width=\"26\" stroke-dasharray=\"20 20\"/>"
+    },
+    "portraits": {
+      "cow": "<rect x=\"-128\" y=\"-92\" width=\"256\" height=\"184\" fill=\"#3f6fa8\"/><g class=\"flat\"><path d=\"M-70 92Q-66 40 0 36Q66 40 70 92Z\" fill=\"#7a2f2f\"/><path d=\"M-46-40L-84-56L-76-26L-44-20ZM46-40L84-56L76-26L44-20Z\" fill=\"#fbf7ec\"/><path d=\"M-40-58L-52-80L-26-64ZM40-58L52-80L26-64Z\" fill=\"#d9b040\"/><path d=\"M-46-52Q0-76 46-52L36 20Q0 44-36 20Z\" fill=\"#fbf7ec\"/><path d=\"M8-62Q44-60 46-44L40-6Q12-10 8-62Z\" fill=\"#17151b\"/><ellipse cx=\"0\" cy=\"20\" rx=\"36\" ry=\"22\" fill=\"#f7a8c9\"/><circle cx=\"-12\" cy=\"20\" r=\"5\" fill=\"#17151b\"/><circle cx=\"12\" cy=\"20\" r=\"5\" fill=\"#17151b\"/><circle cx=\"-18\" cy=\"-24\" r=\"6\" fill=\"#17151b\"/><circle cx=\"24\" cy=\"-24\" r=\"6\" fill=\"#fff\"/></g>",
+      "mushroom": "<rect x=\"-128\" y=\"-92\" width=\"256\" height=\"184\" fill=\"#8fbf7a\"/><g class=\"flat\"><rect x=\"-128\" y=\"56\" width=\"256\" height=\"36\" rx=\"0\" fill=\"#4f7f3a\"/><path d=\"M-24-6H24L32 66H-32Z\" fill=\"#fbf3e2\"/><path d=\"M-92 0Q-86-78 0-80Q86-78 92 0Q0 18-92 0Z\" fill=\"#e02134\"/><circle cx=\"-44\" cy=\"-32\" r=\"14\" fill=\"#fbf3e2\"/><circle cx=\"6\" cy=\"-54\" r=\"13\" fill=\"#fbf3e2\"/><circle cx=\"48\" cy=\"-26\" r=\"15\" fill=\"#fbf3e2\"/><circle cx=\"0\" cy=\"-16\" r=\"9\" fill=\"#fbf3e2\"/></g>",
+      "teacup": "<rect x=\"-128\" y=\"-92\" width=\"256\" height=\"184\" fill=\"#e0a84a\"/><g class=\"flat\"><ellipse cx=\"0\" cy=\"64\" rx=\"94\" ry=\"14\" fill=\"#fbf7ec\"/><path d=\"M54-16Q100-24 92 12Q82 40 44 32\" fill=\"none\" stroke=\"#fbf7ec\" stroke-width=\"13\"/><path d=\"M-64-30H64Q62 50 24 60H-24Q-62 50-64-30Z\" fill=\"#fbf7ec\"/><ellipse cx=\"0\" cy=\"-30\" rx=\"64\" ry=\"11\" fill=\"#8a5a2a\"/><path d=\"M-60-2H60L56 14H-56Z\" fill=\"#2f74d8\"/><path class=\"flat\" d=\"M-24-50Q-34-62-24-74M4-50Q-6-62 4-74M32-50Q22-62 32-74\" fill=\"none\" stroke=\"#fbf7ec\" stroke-width=\"6\" stroke-linecap=\"round\" /></g>",
+      "castle": "<rect x=\"-128\" y=\"-92\" width=\"256\" height=\"184\" fill=\"#f0a58a\"/><g class=\"flat\"><rect x=\"-128\" y=\"52\" width=\"256\" height=\"40\" rx=\"0\" fill=\"#5d7a4a\"/><rect x=\"-60\" y=\"-16\" width=\"120\" height=\"78\" rx=\"0\" fill=\"#8d939f\"/><rect x=\"-92\" y=\"-50\" width=\"44\" height=\"112\" rx=\"0\" fill=\"#a9b4c6\"/><rect x=\"48\" y=\"-50\" width=\"44\" height=\"112\" rx=\"0\" fill=\"#a9b4c6\"/><path d=\"M-98-50L-70-88L-42-50ZM42-50L70-88L98-50Z\" fill=\"#7a2f8a\"/><path d=\"M-16 62V28Q0 6 16 28V62Z\" fill=\"#17151b\"/><rect x=\"-76\" y=\"-32\" width=\"12\" height=\"20\" rx=\"0\" fill=\"#17151b\"/><rect x=\"64\" y=\"-32\" width=\"12\" height=\"20\" rx=\"0\" fill=\"#17151b\"/><path d=\"M-60-16V-30H-44V-16H-24V-30H-8V-16H8V-30H24V-16H44V-30H60V-16Z\" fill=\"#8d939f\"/></g>",
+      "cat": "<rect x=\"-128\" y=\"-92\" width=\"256\" height=\"184\" fill=\"#7a3f5a\"/><g class=\"flat\"><path d=\"M-76 92Q-70 36 0 32Q70 36 76 92Z\" fill=\"#2b2932\"/><path d=\"M-54-20L-58-78L-20-56H20L58-78L54-20Q50 40 0 42Q-50 40-54-20Z\" fill=\"#f0851b\"/><circle cx=\"-22\" cy=\"-14\" r=\"12\" fill=\"#d8f07a\"/><circle cx=\"22\" cy=\"-14\" r=\"12\" fill=\"#d8f07a\"/><rect x=\"-24\" y=\"-24\" width=\"4\" height=\"20\" rx=\"0\" fill=\"#17151b\"/><rect x=\"20\" y=\"-24\" width=\"4\" height=\"20\" rx=\"0\" fill=\"#17151b\"/><path d=\"M-7 8H7L0 16Z\" fill=\"#f7a8c9\"/><path class=\"flat\" d=\"M0 16Q-10 28-18 20M0 16Q10 28 18 20M-34 8L-72 0M-34 16L-72 20M34 8L72 0M34 16L72 20\" fill=\"none\" stroke=\"#fbf3e2\" stroke-width=\"4\" stroke-linecap=\"round\" /></g>"
+    },
+    "bats": {
+      "one": "<g transform=\"translate(0 0) scale(0.95)\"><path d=\"M0-10Q-10-34-40-40Q-66-44-86-22Q-64-26-56-6Q-42-16-32 2Q-20-6-12 12Q0 26 12 12Q20-6 32 2Q42-16 56-6Q64-26 86-22Q66-44 40-40Q10-34 0-10Z\" fill=\"#2b2440\"/><path d=\"M-12-14L-14-34L-2-22H2L14-34L12-14Z\" fill=\"#2b2440\"/><circle class=\"flat\" cx=\"-5\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/><circle class=\"flat\" cx=\"6\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/></g>",
+      "two": "<g transform=\"translate(0 0) scale(0.95)\"><path d=\"M0-10Q-10-34-40-40Q-66-44-86-22Q-64-26-56-6Q-42-16-32 2Q-20-6-12 12Q0 26 12 12Q20-6 32 2Q42-16 56-6Q64-26 86-22Q66-44 40-40Q10-34 0-10Z\" fill=\"#2b2440\"/><path d=\"M-12-14L-14-34L-2-22H2L14-34L12-14Z\" fill=\"#2b2440\"/><circle class=\"flat\" cx=\"-5\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/><circle class=\"flat\" cx=\"6\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/></g><g transform=\"translate(-170 46) scale(0.95)\"><path d=\"M0-10Q-10-34-40-40Q-66-44-86-22Q-64-26-56-6Q-42-16-32 2Q-20-6-12 12Q0 26 12 12Q20-6 32 2Q42-16 56-6Q64-26 86-22Q66-44 40-40Q10-34 0-10Z\" fill=\"#2b2440\"/><path d=\"M-12-14L-14-34L-2-22H2L14-34L12-14Z\" fill=\"#2b2440\"/><circle class=\"flat\" cx=\"-5\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/><circle class=\"flat\" cx=\"6\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/></g>",
+      "three": "<g transform=\"translate(0 0) scale(0.95)\"><path d=\"M0-10Q-10-34-40-40Q-66-44-86-22Q-64-26-56-6Q-42-16-32 2Q-20-6-12 12Q0 26 12 12Q20-6 32 2Q42-16 56-6Q64-26 86-22Q66-44 40-40Q10-34 0-10Z\" fill=\"#2b2440\"/><path d=\"M-12-14L-14-34L-2-22H2L14-34L12-14Z\" fill=\"#2b2440\"/><circle class=\"flat\" cx=\"-5\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/><circle class=\"flat\" cx=\"6\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/></g><g transform=\"translate(-170 46) scale(0.95)\"><path d=\"M0-10Q-10-34-40-40Q-66-44-86-22Q-64-26-56-6Q-42-16-32 2Q-20-6-12 12Q0 26 12 12Q20-6 32 2Q42-16 56-6Q64-26 86-22Q66-44 40-40Q10-34 0-10Z\" fill=\"#2b2440\"/><path d=\"M-12-14L-14-34L-2-22H2L14-34L12-14Z\" fill=\"#2b2440\"/><circle class=\"flat\" cx=\"-5\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/><circle class=\"flat\" cx=\"6\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/></g><g transform=\"translate(-150 -52) scale(0.95)\"><path d=\"M0-10Q-10-34-40-40Q-66-44-86-22Q-64-26-56-6Q-42-16-32 2Q-20-6-12 12Q0 26 12 12Q20-6 32 2Q42-16 56-6Q64-26 86-22Q66-44 40-40Q10-34 0-10Z\" fill=\"#2b2440\"/><path d=\"M-12-14L-14-34L-2-22H2L14-34L12-14Z\" fill=\"#2b2440\"/><circle class=\"flat\" cx=\"-5\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/><circle class=\"flat\" cx=\"6\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/></g>",
+      "four": "<g transform=\"translate(0 0) scale(0.95)\"><path d=\"M0-10Q-10-34-40-40Q-66-44-86-22Q-64-26-56-6Q-42-16-32 2Q-20-6-12 12Q0 26 12 12Q20-6 32 2Q42-16 56-6Q64-26 86-22Q66-44 40-40Q10-34 0-10Z\" fill=\"#2b2440\"/><path d=\"M-12-14L-14-34L-2-22H2L14-34L12-14Z\" fill=\"#2b2440\"/><circle class=\"flat\" cx=\"-5\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/><circle class=\"flat\" cx=\"6\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/></g><g transform=\"translate(-170 46) scale(0.95)\"><path d=\"M0-10Q-10-34-40-40Q-66-44-86-22Q-64-26-56-6Q-42-16-32 2Q-20-6-12 12Q0 26 12 12Q20-6 32 2Q42-16 56-6Q64-26 86-22Q66-44 40-40Q10-34 0-10Z\" fill=\"#2b2440\"/><path d=\"M-12-14L-14-34L-2-22H2L14-34L12-14Z\" fill=\"#2b2440\"/><circle class=\"flat\" cx=\"-5\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/><circle class=\"flat\" cx=\"6\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/></g><g transform=\"translate(-150 -52) scale(0.95)\"><path d=\"M0-10Q-10-34-40-40Q-66-44-86-22Q-64-26-56-6Q-42-16-32 2Q-20-6-12 12Q0 26 12 12Q20-6 32 2Q42-16 56-6Q64-26 86-22Q66-44 40-40Q10-34 0-10Z\" fill=\"#2b2440\"/><path d=\"M-12-14L-14-34L-2-22H2L14-34L12-14Z\" fill=\"#2b2440\"/><circle class=\"flat\" cx=\"-5\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/><circle class=\"flat\" cx=\"6\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/></g><g transform=\"translate(-330 4) scale(0.95)\"><path d=\"M0-10Q-10-34-40-40Q-66-44-86-22Q-64-26-56-6Q-42-16-32 2Q-20-6-12 12Q0 26 12 12Q20-6 32 2Q42-16 56-6Q64-26 86-22Q66-44 40-40Q10-34 0-10Z\" fill=\"#2b2440\"/><path d=\"M-12-14L-14-34L-2-22H2L14-34L12-14Z\" fill=\"#2b2440\"/><circle class=\"flat\" cx=\"-5\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/><circle class=\"flat\" cx=\"6\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/></g>",
+      "five": "<g transform=\"translate(0 0) scale(0.95)\"><path d=\"M0-10Q-10-34-40-40Q-66-44-86-22Q-64-26-56-6Q-42-16-32 2Q-20-6-12 12Q0 26 12 12Q20-6 32 2Q42-16 56-6Q64-26 86-22Q66-44 40-40Q10-34 0-10Z\" fill=\"#2b2440\"/><path d=\"M-12-14L-14-34L-2-22H2L14-34L12-14Z\" fill=\"#2b2440\"/><circle class=\"flat\" cx=\"-5\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/><circle class=\"flat\" cx=\"6\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/></g><g transform=\"translate(-170 46) scale(0.95)\"><path d=\"M0-10Q-10-34-40-40Q-66-44-86-22Q-64-26-56-6Q-42-16-32 2Q-20-6-12 12Q0 26 12 12Q20-6 32 2Q42-16 56-6Q64-26 86-22Q66-44 40-40Q10-34 0-10Z\" fill=\"#2b2440\"/><path d=\"M-12-14L-14-34L-2-22H2L14-34L12-14Z\" fill=\"#2b2440\"/><circle class=\"flat\" cx=\"-5\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/><circle class=\"flat\" cx=\"6\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/></g><g transform=\"translate(-150 -52) scale(0.95)\"><path d=\"M0-10Q-10-34-40-40Q-66-44-86-22Q-64-26-56-6Q-42-16-32 2Q-20-6-12 12Q0 26 12 12Q20-6 32 2Q42-16 56-6Q64-26 86-22Q66-44 40-40Q10-34 0-10Z\" fill=\"#2b2440\"/><path d=\"M-12-14L-14-34L-2-22H2L14-34L12-14Z\" fill=\"#2b2440\"/><circle class=\"flat\" cx=\"-5\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/><circle class=\"flat\" cx=\"6\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/></g><g transform=\"translate(-330 4) scale(0.95)\"><path d=\"M0-10Q-10-34-40-40Q-66-44-86-22Q-64-26-56-6Q-42-16-32 2Q-20-6-12 12Q0 26 12 12Q20-6 32 2Q42-16 56-6Q64-26 86-22Q66-44 40-40Q10-34 0-10Z\" fill=\"#2b2440\"/><path d=\"M-12-14L-14-34L-2-22H2L14-34L12-14Z\" fill=\"#2b2440\"/><circle class=\"flat\" cx=\"-5\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/><circle class=\"flat\" cx=\"6\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/></g><g transform=\"translate(-480 52) scale(0.95)\"><path d=\"M0-10Q-10-34-40-40Q-66-44-86-22Q-64-26-56-6Q-42-16-32 2Q-20-6-12 12Q0 26 12 12Q20-6 32 2Q42-16 56-6Q64-26 86-22Q66-44 40-40Q10-34 0-10Z\" fill=\"#2b2440\"/><path d=\"M-12-14L-14-34L-2-22H2L14-34L12-14Z\" fill=\"#2b2440\"/><circle class=\"flat\" cx=\"-5\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/><circle class=\"flat\" cx=\"6\" cy=\"-10\" r=\"4\" fill=\"#f7d021\"/></g>"
+    },
+    "moons": {
+      "full": "<circle cx=\"0\" cy=\"0\" r=\"46\" fill=\"#f8ecc4\"/>",
+      "half": "<path d=\"M0-46A46 46 0 0 1 0 46Z\" fill=\"#f8ecc4\"/>",
+      "crescent": "<path d=\"M4-46A46 46 0 1 1 4 46A36 46 0 0 0 4-46Z\" fill=\"#f8ecc4\"/>"
+    },
+    "escapes": {
+      "hot-air balloon": "<path class=\"flat\" d=\"M-60-40L-92-300M60-40L92-300\" fill=\"none\" stroke=\"#8a5a2a\" stroke-width=\"5\" stroke-linecap=\"round\" /><path d=\"M-40-296Q-150-380-140-470Q-124-600 0-604Q124-600 140-470Q150-380 40-296Z\" fill=\"{color}\"/><path class=\"flat\" d=\"M0-602Q-62-470-18-298M0-602Q62-470 18-298\" fill=\"none\" stroke=\"#fbf3e2\" stroke-width=\"5\" stroke-linecap=\"round\" /><path d=\"M-76-66H76L62 34H-62Z\" fill=\"#cf9a55\"/><path class=\"flat\" d=\"M-72-40H72M-68-12H68M-64 14H64\" fill=\"none\" stroke=\"#8a5a2a\" stroke-width=\"4\" stroke-linecap=\"round\" /><rect x=\"-84\" y=\"-76\" width=\"168\" height=\"16\" rx=\"6\" fill=\"#8a5a2a\"/>",
+      "broomstick": "<path d=\"M-116-24Q0 6 190-34L192-18Q0 24-116-2Z\" fill=\"#805018\"/><path d=\"M-100-32L-236-62Q-260-10-232 40L-100 10Z\" fill=\"{color}\"/><path class=\"flat\" d=\"M-124-22L-226-36M-124-12L-236-10M-124-2L-228 18\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"4\" stroke-linecap=\"round\" /><rect x=\"-122\" y=\"-36\" width=\"18\" height=\"50\" rx=\"4\" fill=\"#17151b\"/>",
+      "magic carpet": "<path d=\"M-200-8Q-150-40-90-14Q-30 12 30-10Q100-36 200-6L188 30Q100 0 34 24Q-30 46-94 20Q-150-4-196 28Z\" fill=\"{color}\"/><path class=\"flat\" d=\"M-176 2Q-140-14-92 8Q-30 32 32 8Q100-14 176 10\" fill=\"none\" stroke=\"#fbf3e2\" stroke-width=\"6\" stroke-linecap=\"round\" /><path class=\"flat\" d=\"M-196 28l-10 24M-184 22l-6 24M-172 18l-4 24M188 30l8 24M176 24l6 24M164 20l4 24\" fill=\"none\" stroke=\"#d9b040\" stroke-width=\"5\" stroke-linecap=\"round\" />",
+      "paper plane": "<path d=\"M250-40L-190-90L-70-4Z\" fill=\"{color}\"/><path d=\"M250-40L-70-4L-96 84Z\" fill=\"{color}\"/><path d=\"M250-40L-20 6L-96 84L-60 0Z\" fill=\"#fbf7ec\"/><path d=\"M250-40L-20 6L-150 50L-190 6Z\" fill=\"{color}\"/><path class=\"flat\" d=\"M250-40L-70-4\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"3\" stroke-linecap=\"round\" />",
+      "giant goose": "<path d=\"M-190-34L-236-60L-176 20Q-120 74 20 66Q130 60 140-14L146-120H104L92-34Q20-14-60-18Q-140-10-190-34Z\" fill=\"{color}\"/><ellipse cx=\"134\" cy=\"-140\" rx=\"40\" ry=\"32\" fill=\"{color}\"/><path d=\"M166-154L226-138L168-122Z\" fill=\"#f0851b\"/><circle class=\"flat\" cx=\"146\" cy=\"-148\" r=\"7\" fill=\"#17151b\"/><path d=\"M-120 0Q-40-34 40 6Q-10 46-90 34Z\" fill=\"#fbf3e2\"/>"
+    },
+    "berets": {
+      "beret": "<path d=\"M-50-2Q-62-34-10-42Q46-46 54-14Q56 6 20 2Z\" fill=\"{color}\"/><rect x=\"-4\" y=\"-52\" width=\"7\" height=\"14\" rx=\"0\" fill=\"#17151b\"/>"
+    },
+    "caps": {
+      "guard": "<path d=\"M-42-2Q-46-44 0-46Q46-44 42-2Z\" fill=\"{color}\"/><rect class=\"flat\" x=\"-42\" y=\"-14\" width=\"84\" height=\"12\" fill=\"#c9ced8\"/><path d=\"M-10-4H62Q60 12 30 10H-10Z\" fill=\"{color}\"/><circle cx=\"0\" cy=\"-28\" r=\"9\" fill=\"#d9b040\"/>"
+    }
+  },
+  "items": [
+    {
+      "name": "Wall",
+      "draw": {
+        "svg": "<rect x=\"-10\" y=\"60\" width=\"1620\" height=\"660\" rx=\"0\" fill=\"#2c5446\"/><g class=\"flat\"><rect x=\"0\" y=\"560\" width=\"1600\" height=\"140\" rx=\"0\" fill=\"#1f3d35\"/><path class=\"flat\" d=\"M0 560H1600\" fill=\"none\" stroke=\"#d9b040\" stroke-width=\"7\" stroke-linecap=\"round\" /><path class=\"flat\" d=\"M0 690H1600\" fill=\"none\" stroke=\"#14291f\" stroke-width=\"16\" stroke-linecap=\"round\" /><path d=\"M860 700V180Q860 150 890 150H910Q940 150 940 180V700Z\" fill=\"#366757\"/><path d=\"M1090 700V180Q1090 150 1120 150H1140Q1170 150 1170 180V700Z\" fill=\"#366757\"/><rect x=\"848\" y=\"560\" width=\"104\" height=\"26\" rx=\"0\" fill=\"#4a8270\"/><rect x=\"848\" y=\"140\" width=\"104\" height=\"30\" rx=\"0\" fill=\"#4a8270\"/><rect x=\"1078\" y=\"560\" width=\"104\" height=\"26\" rx=\"0\" fill=\"#4a8270\"/><rect x=\"1078\" y=\"140\" width=\"104\" height=\"30\" rx=\"0\" fill=\"#4a8270\"/></g>"
+      },
+      "lift": 0
+    },
+    {
+      "name": "Sky",
+      "draw": {
+        "svg": "<path d=\"M420 78H820L780 214H460Z\" fill=\"#141a3c\"/><g class=\"flat\"><circle cx=\"500\" cy=\"120\" r=\"4\" fill=\"#fbf3e2\"/><circle cx=\"545\" cy=\"170\" r=\"3\" fill=\"#fbf3e2\"/><circle cx=\"760\" cy=\"120\" r=\"4\" fill=\"#fbf3e2\"/><circle cx=\"530\" cy=\"98\" r=\"3\" fill=\"#fbf3e2\"/><circle cx=\"620\" cy=\"180\" r=\"3\" fill=\"#fbf3e2\"/></g>"
+      },
+      "lift": 0
+    },
+    {"name":"Moon","draw":{"part":"moons","value":{"fact":"moon"}},"at":{"x":700,"y":148},"lift":0},
+    {
+      "name": "Skylight",
+      "draw": {"svg":"<path d=\"M420 78H820L780 214H460Z\" fill=\"none\" stroke=\"#d9b040\" stroke-width=\"13\" stroke-linejoin=\"round\"/>"},
+      "lift": 4
+    },
+    {"name":"Ceiling","draw":{"svg":"<path d=\"M-10 0H1610V104H830L790 96H450L410 104H-10Z\" fill=\"#1b352f\"/>"},"lift":0},
+    {
+      "name": "Floor",
+      "draw": {
+        "svg": "<rect x=\"-10\" y=\"698\" width=\"1620\" height=\"220\" rx=\"0\" fill=\"#d3cab4\"/><g class=\"flat\"><path d=\"M32 700H160L-96 790H-275Z\" fill=\"#a49b86\"/><path d=\"M288 700H416L262 790H83Z\" fill=\"#a49b86\"/><path d=\"M544 700H672L621 790H442Z\" fill=\"#a49b86\"/><path d=\"M800 700H928L979 790H800Z\" fill=\"#a49b86\"/><path d=\"M1056 700H1184L1338 790H1158Z\" fill=\"#a49b86\"/><path d=\"M1312 700H1440L1696 790H1517Z\" fill=\"#a49b86\"/><path d=\"M1568 700H1696L2054 790H1875Z\" fill=\"#a49b86\"/><path d=\"M-96 790H83L-224 910H-480Z\" fill=\"#a49b86\"/><path d=\"M262 790H442L288 910H32Z\" fill=\"#a49b86\"/><path d=\"M621 790H800L800 910H544Z\" fill=\"#a49b86\"/><path d=\"M979 790H1158L1312 910H1056Z\" fill=\"#a49b86\"/><path d=\"M1338 790H1517L1824 910H1568Z\" fill=\"#a49b86\"/><path d=\"M1696 790H1875L2336 910H2080Z\" fill=\"#a49b86\"/></g>"
+      },
+      "lift": 0
+    },
+    {
+      "name": "Big painting",
+      "draw": {
+        "svg": "<rect x=\"-156\" y=\"-120\" width=\"312\" height=\"240\" rx=\"6\" fill=\"#d9b040\"/><rect x=\"-138\" y=\"-102\" width=\"276\" height=\"204\" rx=\"2\" fill=\"#8a6420\"/>"
+      },
+      "at": {"x":1245,"y":300},
+      "waves": [{"on":"turn","size":0.8,"every":5200}],
+      "holding": [{"name":"In the painting","draw":{"part":"portraits","value":{"fact":"portrait"}},"lift":0}]
+    },
+    {
+      "name": "Skeleton stand",
+      "draw": {
+        "svg": "<path d=\"M-250 0H250L268 62H-268Z\" fill=\"#5a4630\"/><rect x=\"-262\" y=\"-14\" width=\"524\" height=\"18\" rx=\"4\" fill=\"#d9b040\"/>"
+      },
+      "at": {"x":350,"y":690},
+      "holding": [{"name":"Skeleton","draw":{"part":"skeletons","value":{"fact":"skeleton"}},"at":{"y":-14}}]
+    },
+    {
+      "name": "Left curtain",
+      "draw": {
+        "svg": "<path d=\"M-20 0H150Q140 250 92 420Q120 560 128 730H-20Z\" fill=\"{color}\"/><path class=\"flat\" d=\"M34 10Q40 300 24 420Q40 560 36 720M84 10Q92 270 58 420Q82 560 82 720\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"5\" stroke-linecap=\"round\" opacity=\"0.35\"/><path d=\"M-20 402Q50 440 108 404L104 436Q50 468-20 434Z\" fill=\"#d9b040\"/>"
+      },
+      "color": {"fact":"curtainColor"},
+      "at": {"x":0,"y":90},
+      "waves": [{"on":"turn","size":0.6,"every":4100}]
+    },
+    {
+      "name": "Right curtain",
+      "draw": {
+        "svg": "<path d=\"M-20 0H150Q140 250 92 420Q120 560 128 730H-20Z\" fill=\"{color}\"/><path class=\"flat\" d=\"M34 10Q40 300 24 420Q40 560 36 720M84 10Q92 270 58 420Q82 560 82 720\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"5\" stroke-linecap=\"round\" opacity=\"0.35\"/><path d=\"M-20 402Q50 440 108 404L104 436Q50 468-20 434Z\" fill=\"#d9b040\"/>"
+      },
+      "color": {"fact":"curtainColor"},
+      "flip": true,
+      "at": {"x":1600,"y":90},
+      "waves": [{"on":"turn","size":0.6,"every":4700}]
+    },
+    {
+      "name": "Bats",
+      "draw": {"part":"bats","value":{"fact":"bats"}},
+      "at": {"x":[[0,300],[4500,1250],[9500,420],[14500,1200],[20000,640]],"y":[[0,250],[4500,180],[9500,300],[14500,210],[20000,280]]},
+      "waves": [{"on":"y","size":12,"every":380}],
+      "lift": 12
+    },
+    {
+      "name": "Carpet",
+      "draw": {
+        "svg": "<path d=\"M-250 0H250L330 104H-330Z\" fill=\"{color}\"/><path class=\"flat\" d=\"M-232 14H232L294 90H-294Z\" fill=\"none\" stroke=\"#fbf3e2\" stroke-width=\"6\" stroke-linecap=\"round\" />"
+      },
+      "color": {"fact":"carpetColor"},
+      "at": {"x":760,"y":760},
+      "lift": 0
+    },
+    {
+      "name": "Mouse",
+      "draw": {
+        "svg": "<path class=\"flat\" d=\"M-24-8Q-52-4-60-22\" fill=\"none\" stroke=\"#e58a86\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M-26 0Q-28-26 2-26Q26-22 38-4L32 0Z\" fill=\"#b9b7c6\"/><circle cx=\"8\" cy=\"-26\" r=\"10\" fill=\"#b9b7c6\"/><circle class=\"flat\" cx=\"24\" cy=\"-13\" r=\"3\" fill=\"#17151b\"/>"
+      },
+      "at": {"x":[[1500,1660],[6500,960],[9000,960],[17000,-80]],"y":742},
+      "flip": true,
+      "waves": [{"on":"y","size":2.5,"every":300}],
+      "lift": 4
+    },
+    {
+      "name": "Suit of armor",
+      "draw": {
+        "svg": "<path d=\"M-34-96H-6L-8 0H-44ZM6-96H34L44 0H8Z\" fill=\"#aab3c4\"/><path d=\"M-52-204Q0-226 52-204L40-90H-40Z\" fill=\"#c3cbd9\"/><circle cx=\"-54\" cy=\"-190\" r=\"19\" fill=\"#aab3c4\"/><circle cx=\"54\" cy=\"-190\" r=\"19\" fill=\"#aab3c4\"/><path d=\"M-66-184L-48-176L-40-104L-58-100ZM66-184L48-176L66-116L82-126Z\" fill=\"#c3cbd9\"/><path d=\"M-34-210V-262Q-30-296 0-296Q30-296 34-262V-210Z\" fill=\"#c3cbd9\"/><path class=\"flat\" d=\"M-28-252H28M-14-240V-218M0-240V-218M14-240V-218\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"6\" stroke-linecap=\"round\" /><path class=\"flat\" d=\"M0-200V-100M-40-150H40\" fill=\"none\" stroke=\"#7b8499\" stroke-width=\"4\" stroke-linecap=\"round\" />"
+      },
+      "at": {"x":1010,"y":770},
+      "holding": [
+        {
+          "name": "Feather",
+          "draw": {"svg":"<path d=\"M-4 0Q-26-60 6-92Q44-112 74-76Q44-76 36-54Q24-20 4 0Z\" fill=\"{color}\"/>"},
+          "color": {"fact":"featherColor"},
+          "at": {"x":0,"y":-292},
+          "waves": [{"on":"turn","size":4,"every":2300}],
+          "lift": 4
+        },
+        {"name":"In the armor's hand","draw":{"part":"armorHolding","value":{"fact":"armorHolding"}},"at":{"x":80,"y":-112},"lift":5},
+        {"name":"Armor's hand","draw":{"svg":"<circle cx=\"80\" cy=\"-112\" r=\"16\" fill=\"#aab3c4\"/>"},"lift":0}
+      ]
+    },
+    {
+      "name": "Easel",
+      "draw": {
+        "svg": "<path class=\"flat\" d=\"M0-250V0M-30-190L-66 0M30-190L66 0\" fill=\"none\" stroke=\"#8a5a2a\" stroke-width=\"12\" stroke-linecap=\"round\" /><rect x=\"-60\" y=\"-92\" width=\"120\" height=\"14\" rx=\"3\" fill=\"#8a5a2a\"/>"
+      },
+      "at": {"x":1235,"y":850},
+      "holding": [{"name":"Canvas","draw":{"part":"canvases","value":{"fact":"canvas"}},"at":{"y":-172,"scale":1.1}}]
+    },
+    {
+      "name": "Artist",
+      "draw": {"animal":{"fact":"artistAnimal"},"coat":"#cfc6b8","hat":{"part":"berets","value":"beret","color":{"fact":"artistBeret"}}},
+      "flip": true,
+      "at": {"x":1430,"y":[[10300,862],[10480,822],[10700,862]]},
+      "holding": [
+        {
+          "name": "Palette",
+          "draw": {
+            "svg": "<ellipse cx=\"0\" cy=\"0\" rx=\"40\" ry=\"28\" fill=\"#cf9a55\"/><circle class=\"flat\" cx=\"-20\" cy=\"-8\" r=\"7\" fill=\"#e02134\"/><circle class=\"flat\" cx=\"-2\" cy=\"-14\" r=\"7\" fill=\"#f7d021\"/><circle class=\"flat\" cx=\"16\" cy=\"-8\" r=\"7\" fill=\"#2f74d8\"/><circle class=\"flat\" cx=\"20\" cy=\"8\" r=\"7\" fill=\"#3fa35a\"/>"
+          },
+          "at": {"x":-44,"y":-96,"turn":-12},
+          "lift": 4
+        },
+        {
+          "name": "Brush",
+          "draw": {
+            "svg": "<g transform=\"rotate(-64)\"><rect x=\"-4\" y=\"-64\" width=\"8\" height=\"74\" rx=\"2\" fill=\"#cf9a55\"/><path d=\"M-7-64Q0-100 7-64Z\" fill=\"#e8455f\"/></g><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#fbf3e2\"/>"
+          },
+          "at": {"x":62,"y":-140},
+          "waves": [{"on":"turn","size":16,"every":900}],
+          "show": [[0,10300]],
+          "lift": 4
+        },
+        {
+          "name": "Startled",
+          "draw": {"svg":"<text x=\"0\" y=\"0\" font-size=\"96\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#fbf3e2\">!</text>"},
+          "at": {"x":-74,"y":-290},
+          "show": [[10300,20001]],
+          "lift": 0
+        }
+      ]
+    },
+    {
+      "name": "Pedestal",
+      "draw": {
+        "svg": "<rect x=\"-78\" y=\"-214\" width=\"156\" height=\"26\" rx=\"4\" fill=\"{color}\"/><path d=\"M-58-190H58L64-26H-64Z\" fill=\"{color}\"/><rect x=\"-84\" y=\"-28\" width=\"168\" height=\"28\" rx=\"4\" fill=\"{color}\"/><path class=\"flat\" d=\"M-28-172V-44M0-172V-44M28-172V-44\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"4\" stroke-linecap=\"round\" opacity=\"0.4\"/>"
+      },
+      "color": {"fact":"pedestalColor"},
+      "at": {"x":760,"y":810}
+    },
+    {
+      "name": "Exhibit",
+      "draw": {"part":"exhibits","value":{"fact":"exhibit"}},
+      "at": {"x":[[9300,760],[9800,684]],"y":[[9300,596],[9550,540],[9800,690]],"scale":1.12},
+      "show": [[0,9800]]
+    },
+    {
+      "name": "Left behind",
+      "draw": {"part":"swaps","value":{"fact":"swap"}},
+      "at": {"x":[[9000,682],[9500,760]],"y":[[9000,710],[9250,520],[9500,596]],"scale":1.05},
+      "show": [[9000,20001]]
+    },
+    {
+      "name": "Guard",
+      "draw": {
+        "animal": {"fact":"guardAnimal"},
+        "coat": {"fact":"guardCoat"},
+        "hat": {"part":"caps","value":"guard","color":"#23202b"},
+        "walk": [[300,2300],[4600,5900],[12300,14300]]
+      },
+      "at": {"x":[[300,-120],[2300,350],[4600,350],[5900,-140],[12300,-140],[14300,300]],"y":866},
+      "holding": [
+        {"name":"Badge","draw":{"svg":"<path d=\"M-42-172L-30-192L54-70L58-44H44Z\" fill=\"#23202b\"/>"},"lift":0},
+        {
+          "name": "In the guard's hand",
+          "draw": {"part":"guardHolding","value":{"fact":"guardHolding"}},
+          "at": {"x":66,"y":-120},
+          "waves": [{"on":"turn","size":5,"every":1700}],
+          "lift": 5
+        },
+        {
+          "name": "Shouting",
+          "draw": {"svg":"<text x=\"0\" y=\"0\" font-size=\"96\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#fbf3e2\">!</text>"},
+          "at": {"x":-70,"y":-290},
+          "show": [[14300,20001]],
+          "lift": 0
+        }
+      ]
+    },
+    {
+      "name": "Thief",
+      "draw": {
+        "animal": {"fact":"thiefAnimal"},
+        "coat": {"fact":"thiefCoat"},
+        "hat": {"part":"hats","value":{"fact":"thiefHat"},"color":{"fact":"thiefHatColor"}},
+        "walk": [[10300,11000]]
+      },
+      "at": {"x":[[10300,600],[11000,570]],"y":[[4300,-60],[7500,866],[11300,866],[11600,740],[11900,770]]},
+      "show": [[4300,11900]],
+      "holding": [
+        {
+          "name": "Way in",
+          "draw": {"part":"wayIn","value":{"fact":"wayIn"}},
+          "at": {"x":-56,"y":[[8000,-196],[9300,-1300]]},
+          "show": [[4300,9300]],
+          "lift": 5
+        },
+        {"name":"Swap in hand","draw":{"part":"swaps","value":{"fact":"swap"}},"at":{"x":78,"y":-136},"show":[[0,9000]],"lift":5},
+        {
+          "name": "Exhibit in hand",
+          "draw": {"part":"exhibits","value":{"fact":"exhibit"}},
+          "at": {"x":84,"y":-112,"turn":8},
+          "show": [[9800,20001]],
+          "lift": 5
+        }
+      ]
+    },
+    {
+      "name": "Escape",
+      "draw": {"group":true},
+      "at": {"x":[[10000,570],[13200,570],[17600,1900]],"y":[[10000,-120],[11600,790],[13000,770],[17600,330]]},
+      "waves": [{"on":"y","size":7,"every":1300}],
+      "mirror": {"fact":"escapeSide","is":"left","about":570},
+      "holding": [
+        {
+          "name": "Thief flying",
+          "draw": {
+            "animal": {"fact":"thiefAnimal"},
+            "coat": {"fact":"thiefCoat"},
+            "hat": {"part":"hats","value":{"fact":"thiefHat"},"color":{"fact":"thiefHatColor"}}
+          },
+          "at": {"y":-6},
+          "show": [[11900,20001]],
+          "holding": [{"name":"Stolen exhibit","draw":{"part":"exhibits","value":{"fact":"exhibit"}},"at":{"x":84,"y":-112,"turn":8},"lift":5}]
+        },
+        {"name":"What it flies on","draw":{"part":"escapes","value":{"fact":"escape"}},"color":{"fact":"escapeColor"}}
+      ]
+    }
+  ]
+}
