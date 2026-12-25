@@ -1,17 +1,36 @@
 import { randomBytes, randomInt } from "node:crypto";
 import {
-  decide, evolve, RuleError, viewFor,
-  type ClientMessage, type Command, type Room, type ServerMessage,
+  ballotFrom, checkVote, decide, evolve, hasJury, RuleError, viewFor,
+  type ClientMessage, type Command, type JuryBallot, type JuryStatus, type Room, type ServerMessage,
 } from "@bad-witness/game";
 import { VersionConflict, type NewSeat, type Store } from "./store.ts";
 
 /** No vowels and no look-alikes: easy to read aloud, hard to spell anything with. */
 const CODE_LETTERS = "BCDFGHJKLMNPQRSTVWXZ";
 const CODE_LENGTH = 5;
+/** Longer than a room code, so nobody mistakes one for the other. */
+const JURY_CODE_LENGTH = 6;
 const RETRY_MS = 1_000;
+/** Votes are counted at most this often, however many viewers there are. */
+const COUNT_JURY_MS = 1_000;
+const MAX_JURORS = 2_000;
+/** Slows down one person voting many times. A login is what really stops it. */
+const MAX_VOTERS_PER_ADDRESS = 30;
 
-/** One open connection. `playerId` is null for the stage and for people not seated yet. */
-export type Client = { playerId: string | null; stage: boolean; send(message: ServerMessage): void };
+/** One open connection. */
+export type Client = {
+  kind: "play" | "stage" | "jury";
+  address: string;
+  /** Null until this person takes a seat. */
+  playerId: string | null;
+  /** A viewer's own token. Null until they send it. */
+  voter: string | null;
+  send(message: ServerMessage): void;
+  /** Ends the connection because what it was for is gone. */
+  dismiss(): void;
+};
+/** The room a client joined, or why it could not. */
+export type Entry = { room: string } | { refused: "missing" | "full" };
 
 type Live = {
   code: string;
@@ -20,6 +39,13 @@ type Live = {
   clients: Set<Client>;
   queue: Promise<unknown>;
   timer: NodeJS.Timeout | null;
+  jurors: Set<Client>;
+  juryTimer: NodeJS.Timeout | null;
+  /** The jury's answers when last counted, and the round they belong to. */
+  leaning: { round: number; picks: JuryBallot["picks"] };
+  /** What viewers were last sent, so they hear only about changes. */
+  jurySaw: string;
+  voters: Map<string, Set<string>>;
 };
 
 /**
@@ -47,7 +73,7 @@ export class Hub {
 
   async createRoom(): Promise<string> {
     for (let attempt = 0; attempt < 20; attempt++) {
-      const code = Array.from({ length: CODE_LENGTH }, () => CODE_LETTERS[randomInt(CODE_LETTERS.length)]).join("");
+      const code = randomCode(CODE_LENGTH);
       if (await this.#store.createRoom(code)) return code;
     }
     throw new Error("Could not find a free room code");
@@ -57,29 +83,45 @@ export class Hub {
     return this.#store.roomExists(code);
   }
 
-  async connect(code: string, client: Client): Promise<boolean> {
+  /** `code` is the room's code, or the jury's code for a viewer. */
+  async connect(code: string, client: Client): Promise<Entry> {
+    const room = client.kind === "jury" ? await this.#store.roomForJury(code) : code;
+    if (!room) return { refused: "missing" };
     for (;;) {
-      const pending = this.#get(code);
+      const pending = this.#get(room);
       const live = await pending;
-      if (!live) return false;
+      if (!live) return { refused: "missing" };
       // The last person may have left while this waited, dropping that copy of the room.
-      if (this.#live.get(code) !== pending) continue;
-      live.clients.add(client);
-      this.#broadcast(live);
-      return true;
+      if (this.#live.get(room) !== pending) continue;
+      if (client.kind === "jury") {
+        if (live.room.juryCode !== code) {
+          this.#release(live);
+          return { refused: "missing" };
+        }
+        if (live.jurors.size >= MAX_JURORS) return { refused: "full" };
+        live.jurors.add(client);
+        client.send(this.#juryMessage(live));
+      } else {
+        live.clients.add(client);
+        this.#broadcast(live);
+      }
+      this.#juryChanged(live);
+      return { room };
     }
   }
 
   async disconnect(code: string, client: Client): Promise<void> {
     const live = await this.#get(code);
-    if (!live?.clients.delete(client)) return;
-    this.#broadcast(live);
+    if (live?.jurors.delete(client)) this.#juryChanged(live);
+    else if (live?.clients.delete(client)) this.#broadcast(live);
+    else return;
     this.#release(live);
   }
 
   async handle(code: string, client: Client, message: ClientMessage): Promise<void> {
-    if (client.stage) return;
+    if (client.kind === "stage") return;
     try {
+      if (message.t === "juror" || message.t === "vote" || client.kind === "jury") return await this.#hearJuror(code, client, message);
       if (message.t === "resume") return await this.#resumeSeat(code, client, message.token);
       if (message.t === "join") return await this.#join(code, client, message.name);
       if (!client.playerId) throw new RuleError("NOT_SEATED", "Join the room first.");
@@ -105,7 +147,7 @@ export class Hub {
   async forget(codes: readonly string[]): Promise<void> {
     for (const code of codes) {
       const live = await this.#live.get(code);
-      if (live?.timer) clearTimeout(live.timer);
+      if (live) stopTimers(live);
       this.#live.delete(code);
     }
   }
@@ -114,7 +156,7 @@ export class Hub {
     this.#closed = true;
     for (const pending of this.#live.values()) {
       const live = await pending;
-      if (live?.timer) clearTimeout(live.timer);
+      if (live) stopTimers(live);
       await live?.queue.catch(() => {});
     }
   }
@@ -139,6 +181,26 @@ export class Hub {
     if (live) this.#broadcast(live);
   }
 
+  async #hearJuror(code: string, client: Client, message: ClientMessage): Promise<void> {
+    const live = await this.#get(code);
+    if (!live || client.kind !== "jury") throw new RuleError("NOT_JURY", "That is for the jury.");
+    if (message.t === "juror") {
+      const known = live.voters.get(client.address) ?? new Set<string>();
+      if (!known.has(message.token) && known.size >= MAX_VOTERS_PER_ADDRESS) {
+        throw new RuleError("TOO_MANY_VOTERS", "Too many people are voting from your network.");
+      }
+      live.voters.set(client.address, known.add(message.token));
+      client.voter = message.token;
+    } else {
+      if (message.t !== "vote" || !client.voter) throw new RuleError("NOT_JURY", "Join the jury first.");
+      checkVote(live.room, message.question, message.option, this.#now());
+      await this.#store.castVote(code, live.room.round, client.voter, message.question, message.option);
+      this.#juryChanged(live);
+    }
+    const { round } = live.room;
+    client.send({ t: "ballot", round, votes: await this.#store.votesOf(code, round, client.voter) });
+  }
+
   /** Commands for one room run one at a time, in the order they arrived. */
   async #dispatch(code: string, command: Command, seat?: NewSeat): Promise<void> {
     const live = await this.#get(code);
@@ -149,8 +211,12 @@ export class Hub {
   }
 
   async #apply(live: Live, command: Command, seat?: NewSeat): Promise<void> {
+    let events;
     for (let attempt = 0; ; attempt++) {
-      const events = decide(live.room, command, this.#now());
+      if (command.type === "tick" && live.room.phase === "jury") {
+        command = { type: "tick", jury: ballotFrom(await this.#store.countVotes(live.code, live.room.round)) };
+      }
+      events = decide(live.room, command, this.#now());
       if (events.length === 0) return this.#schedule(live);
       const after = events.reduce(evolve, live.room);
       try {
@@ -166,6 +232,11 @@ export class Hub {
     }
     this.#schedule(live);
     this.#broadcast(live);
+    if (events.some((event) => event.type === "jury.closed")) {
+      for (const juror of live.jurors) juror.dismiss();
+      live.jurors.clear();
+      live.voters.clear();
+    }
     this.#release(live);
   }
 
@@ -179,7 +250,12 @@ export class Hub {
     if (known) return known;
     const loading = this.#store.load(code).then(
       (loaded): Live | null => {
-        if (loaded) return { code, ...loaded, clients: new Set(), queue: Promise.resolve(), timer: null };
+        if (loaded) {
+          return {
+            code, ...loaded, clients: new Set(), queue: Promise.resolve(), timer: null, jurors: new Set(),
+            juryTimer: null, leaning: { round: 0, picks: {} }, jurySaw: "", voters: new Map(),
+          };
+        }
         this.#live.delete(code);
         return null;
       },
@@ -194,7 +270,9 @@ export class Hub {
 
   /** Drops the cached copy of a room nobody is watching and no timer needs. */
   #release(live: Live): void {
-    if (live.clients.size === 0 && live.room.deadline === null) this.#live.delete(live.code);
+    if (live.clients.size > 0 || live.jurors.size > 0 || live.room.deadline !== null) return;
+    stopTimers(live);
+    this.#live.delete(live.code);
   }
 
   #schedule(live: Live, retry = false): void {
@@ -215,18 +293,57 @@ export class Hub {
     for (const { playerId } of live.clients) if (playerId) seated.add(playerId);
     const connected = [...seated].sort();
     const now = this.#now();
+    const { room, leaning } = live;
+    const jury: JuryStatus | null = room.juryCode
+      ? { watching: live.jurors.size, leaning: leaning.round === room.round ? leaning.picks : {} }
+      : null;
     for (const client of live.clients) {
       const audience = client.playerId ? ({ kind: "player", id: client.playerId } as const) : ({ kind: "stage" } as const);
-      client.send({ t: "view", view: viewFor(live.room, audience), connected, now });
+      client.send({ t: "view", view: viewFor(room, audience), connected, jury, now });
     }
+    if (live.jurors.size === 0) return;
+    const message = this.#juryMessage(live);
+    const saw = JSON.stringify(message.view);
+    if (saw === live.jurySaw) return;
+    live.jurySaw = saw;
+    for (const juror of live.jurors) juror.send(message);
+  }
+
+  #juryMessage(live: Live): Extract<ServerMessage, { t: "view" }> {
+    return { t: "view", view: viewFor(live.room, { kind: "jury" }), connected: [], jury: null, now: this.#now() };
+  }
+
+  /** Counts the votes soon and tells the players. Many changes in a row cause one count. */
+  #juryChanged(live: Live): void {
+    if (live.juryTimer || this.#closed || !live.room.juryCode) return;
+    live.juryTimer = setTimeout(async () => {
+      live.juryTimer = null;
+      const { round } = live.room;
+      try {
+        if (hasJury(live.room)) live.leaning = { round, picks: ballotFrom(await this.#store.countVotes(live.code, round)).picks };
+        this.#broadcast(live);
+      } catch (error) {
+        if (!this.#closed) console.error(`room ${live.code}: could not count the jury:`, error);
+      }
+    }, COUNT_JURY_MS);
   }
 }
 
-function toCommand(message: Exclude<ClientMessage, { t: "join" | "resume" }>, playerId: string): Command {
+const randomCode = (length: number): string =>
+  Array.from({ length }, () => CODE_LETTERS[randomInt(CODE_LETTERS.length)]).join("");
+
+function stopTimers(live: Live): void {
+  if (live.timer) clearTimeout(live.timer);
+  if (live.juryTimer) clearTimeout(live.juryTimer);
+  live.timer = live.juryTimer = null;
+}
+
+function toCommand(message: Exclude<ClientMessage, { t: "join" | "resume" | "juror" | "vote" }>, playerId: string): Command {
   switch (message.t) {
     case "leave": return { type: "leave", playerId };
     case "start": return { type: "start", playerId, seed: randomBytes(16).toString("hex") };
     case "pick": return { type: "pick", playerId, fact: message.fact, option: message.option };
     case "accuse": return { type: "accuse", playerId, target: message.target };
+    case "jury": return message.open ? { type: "openJury", playerId, code: randomCode(JURY_CODE_LENGTH) } : { type: "closeJury", playerId };
   }
 }

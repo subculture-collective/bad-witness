@@ -1,17 +1,18 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
-  CONTESTED_COUNT, FACT_IDS, MAX_PLAYERS, MIN_PLAYERS, QUESTION_COUNT,
+  CONTESTED_COUNT, FACT_IDS, JURY, MAX_PLAYERS, MIN_PLAYERS, QUESTION_COUNT,
   dealCase, factOf, maxMisled, sceneFor, type Case,
 } from "../src/index.ts";
 
 const players = (count: number) => Array.from({ length: count }, (_, i) => `p${i + 1}`);
 
+/** `ids` is everyone with a vote: the players, and the jury in half of the cases. */
 function everyCase(check: (dealt: Case, ids: string[]) => void): Promise<void> {
   return fc.assert(
-    fc.property(fc.string(), fc.integer({ min: MIN_PLAYERS, max: MAX_PLAYERS }), (seed, count) => {
+    fc.property(fc.string(), fc.integer({ min: MIN_PLAYERS, max: MAX_PLAYERS }), fc.boolean(), (seed, count, jury) => {
       const ids = players(count);
-      check(dealCase(seed, ids), ids);
+      check(dealCase(seed, ids, jury), jury ? [...ids, JURY] : ids);
     }),
     { numRuns: 2000 },
   );
@@ -42,8 +43,11 @@ describe("dealing a case", () => {
     });
   });
 
-  it("shows the accomplice the true crime", async () => {
-    await everyCase((dealt) => expect(sceneFor(dealt, dealt.accomplice)).toEqual(dealt.truth));
+  it("shows the accomplice the true crime, and never picks the jury for it", async () => {
+    await everyCase((dealt) => {
+      expect(sceneFor(dealt, dealt.accomplice)).toEqual(dealt.truth);
+      expect(dealt.accomplice).not.toBe(JURY);
+    });
   });
 
   it("puts a false version in play for exactly the contested questions", async () => {

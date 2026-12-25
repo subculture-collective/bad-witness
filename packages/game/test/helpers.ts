@@ -9,8 +9,11 @@ export function lobby(count: number): Room {
   return room;
 }
 
-export const started = (count: number, seed = "seed"): Room =>
-  apply(lobby(count), { type: "start", playerId: "p1", seed }, 0);
+export function started(count: number, seed = "seed", jury = false): Room {
+  let room = lobby(count);
+  if (jury) room = apply(room, { type: "openJury", playerId: "p1", code: "VIEWER" }, 0);
+  return apply(room, { type: "start", playerId: "p1", seed }, 0);
+}
 
 /** Runs the clock to the end of the current phase. */
 export const endPhase = (room: Room): Room => apply(room, { type: "tick" }, room.deadline as number);

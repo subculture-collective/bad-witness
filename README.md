@@ -7,7 +7,9 @@ cartoon crime once, then the group files a police report from memory. One player
 is the accomplice and is lying. Everyone else is honest, but each of them
 remembers one or two things that did not happen.
 
-In development, before its first playtest. [docs/plan.md](docs/plan.md) has the
+People watching a stream can join as the jury and vote together as one more witness.
+
+Playable at <https://badwitness.subcult.tv>, not yet playtested. [docs/plan.md](docs/plan.md) has the
 rules, the architecture and what comes after the test.
 
 ## Run it
@@ -29,7 +31,7 @@ to see one moment of a crime, in milliseconds.
 
 ```sh
 pnpm exec playwright install --only-shell chromium   # once
-pnpm verify   # types, unit and server tests, then six browsers play a round
+pnpm verify   # types, unit and server tests, then browsers play whole rounds
 ```
 
 The server and browser tests need the database above. `SHOTS=/some/folder pnpm
@@ -41,8 +43,8 @@ test:e2e` keeps a picture of every screen.
 |---|---|
 | `packages/game` | Scene facts, who sees what, the round rules. No input or output. |
 | `server` | WebSocket server and the PostgreSQL journal for each room |
-| `web` | Player screens, the OBS page and the drawings |
-| `e2e` | The six-browser round |
+| `web` | Player screens, the OBS page, the jury page and the drawings |
+| `e2e` | Whole rounds in real browsers, with and without a jury |
 | `deploy` | How the public site runs on Almaz |
 
 To add something people can be asked about, add it to

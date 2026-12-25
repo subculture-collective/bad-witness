@@ -1,9 +1,12 @@
-import { dealCase, MAX_PLAYERS, MIN_PLAYERS, type Case } from "./case.ts";
+import { dealCase, JURY, MAX_PLAYERS, MIN_PLAYERS, type Case } from "./case.ts";
 import type { FactId } from "./facts.ts";
+import type { JuryBallot } from "./jury.ts";
 
-export type Phase = "lobby" | "role" | "watch" | "report" | "accuse" | "replay";
+export type Phase = "lobby" | "role" | "watch" | "report" | "accuse" | "jury" | "replay";
+type TimedPhase = Exclude<Phase, "lobby" | "role" | "replay">;
 
-export const PHASE_MS = { role: 10_000, watch: 20_000, report: 180_000, accuse: 45_000 } as const;
+/** The jury phase is long enough for a stream that runs 20 seconds behind. */
+export const PHASE_MS = { role: 10_000, watch: 20_000, report: 180_000, accuse: 45_000, jury: 30_000 } as const;
 const NEXT_PHASE = { role: "watch", watch: "report", report: "accuse" } as const;
 /** Wrong answers the accomplice needs, on top of escaping the vote. */
 export const WRONG_ANSWERS_TO_WIN = 2;
@@ -17,6 +20,8 @@ export type Result = {
   wrong: number;
   mostAccused: string | null;
   winner: "witnesses" | "accomplice";
+  /** How the jury voted, when there was one. */
+  jury?: JuryBallot;
 };
 
 /** Server-side state. It holds the secrets, so only a View may leave the server. */
@@ -33,6 +38,8 @@ export type Room = {
   picks: Picks;
   accusations: Record<string, string>;
   result: Result | null;
+  /** The public code viewers use. Null when no jury is open. */
+  juryCode: string | null;
 };
 
 export type Command =
@@ -41,16 +48,21 @@ export type Command =
   | { type: "start"; playerId: string; seed: string }
   | { type: "pick"; playerId: string; fact: string; option: string }
   | { type: "accuse"; playerId: string; target: string }
-  | { type: "tick" };
+  | { type: "openJury"; playerId: string; code: string }
+  | { type: "closeJury"; playerId: string }
+  /** `jury` is how the viewers voted. It matters only when the jury phase ends. */
+  | { type: "tick"; jury?: JuryBallot };
 
 export type RoomEvent =
   | { type: "player.joined"; id: string; name: string }
   | { type: "player.left"; id: string }
   | { type: "round.started"; dealt: Case; playerIds: string[]; at: number; deadline: number }
-  | { type: "phase.started"; phase: "watch" | "report" | "accuse"; at: number; deadline: number }
+  | { type: "phase.started"; phase: TimedPhase; at: number; deadline: number }
   | { type: "answer.picked"; playerId: string; fact: FactId; option: string }
   | { type: "accusation.made"; playerId: string; target: string }
-  | { type: "round.finished"; result: Result; at: number };
+  | { type: "round.finished"; result: Result; at: number }
+  | { type: "jury.opened"; code: string }
+  | { type: "jury.closed" };
 
 export class RuleError extends Error {
   code: string;
@@ -64,7 +76,11 @@ export class RuleError extends Error {
 export const emptyRoom = (): Room => ({
   phase: "lobby", players: [], round: 0, startedAt: null, deadline: null,
   dealt: null, roundPlayers: [], picks: {}, accusations: {}, result: null,
+  juryCode: null,
 });
+
+/** Whether this round was dealt with a jury in it. */
+export const hasJury = (room: Room): boolean => room.dealt !== null && JURY in room.dealt.altered;
 
 const betweenRounds = (room: Room): boolean => room.phase === "lobby" || room.phase === "replay";
 
@@ -95,7 +111,7 @@ export function decide(room: Room, command: Command, now: number): RoomEvent[] {
         throw new RuleError("TOO_FEW_PLAYERS", `You need at least ${MIN_PLAYERS} players.`);
       }
       const playerIds = room.players.map((p) => p.id);
-      const dealt = dealCase(command.seed, playerIds);
+      const dealt = dealCase(command.seed, playerIds, room.juryCode !== null);
       return [{ type: "round.started", dealt, playerIds, at: now, deadline: now + PHASE_MS.role }];
     }
     case "pick": {
@@ -115,15 +131,22 @@ export function decide(room: Room, command: Command, now: number): RoomEvent[] {
       const made: RoomEvent = { type: "accusation.made", playerId: command.playerId, target: command.target };
       const after = evolve(room, made);
       const everyoneVoted = room.roundPlayers.every((id) => after.accusations[id]);
-      return everyoneVoted ? [made, finish(after, now)] : [made];
+      return everyoneVoted ? [made, closeAccusations(after, now)] : [made];
     }
+    case "openJury":
+      requireSeat(room, command.playerId);
+      if (!betweenRounds(room)) throw new RuleError("ROUND_RUNNING", "You can open a jury when the round ends.");
+      return room.juryCode ? [] : [{ type: "jury.opened", code: command.code }];
+    case "closeJury":
+      requireSeat(room, command.playerId);
+      if (!betweenRounds(room)) throw new RuleError("ROUND_RUNNING", "You can close the jury when the round ends.");
+      return room.juryCode ? [{ type: "jury.closed" }] : [];
     case "tick": {
       if (room.deadline === null || now < room.deadline) return [];
-      if (room.phase === "accuse") return [finish(room, now)];
+      if (room.phase === "accuse") return [closeAccusations(room, now)];
+      if (room.phase === "jury") return [finish(room, now, command.jury)];
       if (room.phase === "lobby" || room.phase === "replay") return [];
-      const phase = NEXT_PHASE[room.phase];
-      // Counted from now, not the old deadline: after an outage people still get the whole phase.
-      return [{ type: "phase.started", phase, at: now, deadline: now + PHASE_MS[phase] }];
+      return [startPhase(NEXT_PHASE[room.phase], now)];
     }
   }
 }
@@ -151,6 +174,10 @@ export function evolve(room: Room, event: RoomEvent): Room {
       return { ...room, accusations: { ...room.accusations, [event.playerId]: event.target } };
     case "round.finished":
       return { ...room, phase: "replay", startedAt: event.at, deadline: null, result: event.result };
+    case "jury.opened":
+      return { ...room, juryCode: event.code };
+    case "jury.closed":
+      return { ...room, juryCode: null };
   }
 }
 
@@ -165,28 +192,39 @@ function requirePhase(room: Room, playerId: string, phase: Phase, now: number): 
   }
 }
 
-/** The single most common value, or null when there is a tie or nothing. */
-function plurality(values: readonly string[]): string | null {
+/** Counted from now, not the old deadline: after an outage people still get the whole phase. */
+const startPhase = (phase: TimedPhase, now: number): RoomEvent =>
+  ({ type: "phase.started", phase, at: now, deadline: now + PHASE_MS[phase] });
+
+const closeAccusations = (room: Room, now: number): RoomEvent =>
+  hasJury(room) ? startPhase("jury", now) : finish(room, now);
+
+function count(values: readonly string[]): Map<string, number> {
   const counts = new Map<string, number>();
   for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
+  return counts;
+}
+
+/** The single most common value, or null when there is a tie or nothing. */
+export function plurality(counts: ReadonlyMap<string, number>): string | null {
   const top = Math.max(0, ...counts.values());
   const leaders = [...counts].filter(([, count]) => count === top);
   return leaders.length === 1 ? (leaders[0]?.[0] ?? null) : null;
 }
 
-function finish(room: Room, now: number): RoomEvent {
+function finish(room: Room, now: number, jury?: JuryBallot): RoomEvent {
   const dealt = room.dealt;
   if (!dealt) throw new Error("Cannot finish a round that was never dealt");
   const filed: Result["filed"] = {};
   let wrong = 0;
   for (const { fact } of dealt.questions) {
-    const picks = room.roundPlayers.flatMap((id) => room.picks[id]?.[fact] ?? []);
-    const answer = plurality(picks);
+    const picks = [...room.roundPlayers.map((id) => room.picks[id]), jury?.picks].flatMap((p) => p?.[fact] ?? []);
+    const answer = plurality(count(picks));
     filed[fact] = answer;
     if (answer !== dealt.truth[fact]) wrong++;
   }
-  const mostAccused = plurality(Object.values(room.accusations));
+  const mostAccused = plurality(count([...Object.values(room.accusations), ...(jury?.accused ? [jury.accused] : [])]));
   const escaped = mostAccused !== dealt.accomplice;
   const winner = wrong >= WRONG_ANSWERS_TO_WIN && escaped ? "accomplice" : "witnesses";
-  return { type: "round.finished", at: now, result: { filed, wrong, mostAccused, winner } };
+  return { type: "round.finished", at: now, result: { filed, wrong, mostAccused, winner, ...(jury && { jury }) } };
 }

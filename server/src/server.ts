@@ -18,6 +18,9 @@ const clientMessage: z.ZodType<ClientMessage> = z.discriminatedUnion("t", [
   z.strictObject({ t: z.literal("start") }),
   z.strictObject({ t: z.literal("pick"), fact: z.string().max(50), option: z.string().max(50) }),
   z.strictObject({ t: z.literal("accuse"), target: z.string().max(50) }),
+  z.strictObject({ t: z.literal("jury"), open: z.boolean() }),
+  z.strictObject({ t: z.literal("juror"), token: z.string().regex(/^[\w-]{20,64}$/) }),
+  z.strictObject({ t: z.literal("vote"), question: z.string().max(50), option: z.string().max(50) }),
 ]);
 
 export type ServerOptions = {
@@ -83,28 +86,39 @@ export function createGameServer({ hub, store, webDir, clientIpHeader }: ServerO
   http.on("upgrade", (req, stream, head) => {
     stream.on("error", () => stream.destroy());
     const refuse = (status: string) => stream.end(`HTTP/1.1 ${status}\r\nConnection: close\r\n\r\n`);
-    const match = /^\/api\/rooms\/([A-Z]{5})\/(play|stage)$/.exec(pathOf(req));
-    if (!match) return refuse("404 Not Found");
+    const path = pathOf(req);
+    const [, roomCode, seatKind] = /^\/api\/rooms\/([A-Z]{5})\/(play|stage)$/.exec(path) ?? [];
+    const code = roomCode ?? /^\/api\/jury\/([A-Z]{6})$/.exec(path)?.[1];
+    if (!code) return refuse("404 Not Found");
     if (!sameOrigin(req)) return refuse("403 Forbidden");
     if (!lookups.take(addressOf(req))) return refuse("429 Too Many Requests");
-    sockets.handleUpgrade(req, stream, head, (socket) => attach(socket, match[1] as string, match[2] === "stage"));
+    const kind = seatKind === "play" || seatKind === "stage" ? seatKind : "jury";
+    sockets.handleUpgrade(req, stream, head, (socket) => attach(socket, code, kind, addressOf(req)));
   });
 
-  function attach(socket: WebSocket, code: string, stage: boolean): void {
+  function attach(socket: WebSocket, code: string, kind: Client["kind"], address: string): void {
     alive.add(socket);
     const messages = new RateLimit(40, 5_000);
     const client: Client = {
+      kind,
+      address,
       playerId: null,
-      stage,
+      voter: null,
       send(message: ServerMessage) {
         if (socket.readyState !== socket.OPEN) return;
         if (socket.bufferedAmount > MAX_BUFFERED_BYTES) return socket.terminate();
         socket.send(JSON.stringify(message));
       },
+      dismiss: () => socket.close(4404, "Closed"),
     };
+    let room: string | null = null;
     // Messages can arrive before the room has loaded, so they wait for it, in order.
     let work: Promise<unknown> = hub.connect(code, client).then(
-      (found) => { if (!found) socket.close(4404, "No such room"); },
+      (entry) => {
+        if ("room" in entry) room = entry.room;
+        else if (entry.refused === "full") socket.close(4409, "Full");
+        else client.dismiss();
+      },
       (error: unknown) => {
         console.error(`room ${code}: could not connect:`, error);
         socket.close(1011, "Try again");
@@ -116,10 +130,10 @@ export function createGameServer({ hub, store, webDir, clientIpHeader }: ServerO
       if (!messages.take("all")) return socket.close(1008, "Too many messages");
       const parsed = clientMessage.safeParse(parseJson(String(data)));
       if (!parsed.success) return client.send({ t: "error", code: "BAD_MESSAGE", message: "That message was not understood." });
-      work = work.then(() => hub.handle(code, client, parsed.data));
+      work = work.then(() => { if (room) return hub.handle(room, client, parsed.data); });
     });
     socket.on("close", () => {
-      work = work.then(() => hub.disconnect(code, client)).catch((error: unknown) => {
+      work = work.then(() => { if (room) return hub.disconnect(room, client); }).catch((error: unknown) => {
         console.error(`room ${code}: could not disconnect:`, error);
       });
     });

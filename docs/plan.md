@@ -1,7 +1,8 @@
 # Bad Witness: build plan
 
-Status: steps 1 to 6 built, 2026-12-24. The playtest is next. Rules marked *tune* are starting values to
-adjust after the playtest.
+Status, 2026-12-24: the first version is live and the viewer jury is built. Nobody
+has played it with six people yet. The owner chose to build on as if that test had
+gone well, so rules marked *tune* are still untested starting values.
 
 ## Goal
 
@@ -18,6 +19,7 @@ is honest and partly wrong.
 | Watch | 20 s | The whole crime plays once. Nothing is highlighted and there is no rewatching. |
 | Report | 3 min | Six questions appear. Players argue and pick answers. |
 | Accuse | 45 s | Everyone votes for the accomplice. |
+| Jury | 30 s | Only with a jury open: viewers finish voting. |
 | Replay | open | The true crime plays beside each player's version. |
 
 ### Scenes and variations
@@ -77,6 +79,30 @@ as hue, so color-blind players can take part.
 - During the watch phase it shows a curtain, not the crime.
 - Roles and the case file appear only while a button is held.
 
+### The viewer jury
+
+Any player can open a jury between rounds. Viewers join at `/j/<code>` without an
+account.
+
+- **All viewers see one shared version,** with its own one or two wrong details,
+  and their most common answer counts as one honest witness. If each viewer had a
+  different version, the majority in chat would be the truth.
+- The jury is never the accomplice, and it counts as an innocent witness in the
+  "solvable by rule" table above.
+- Its answers are public like any player's. Whom it accuses stays hidden until the
+  replay. A tie means the jury does not vote.
+- **Stream delay:** viewers can watch the crime until the report ends, once, and can
+  vote until the jury phase ends. Their page does not show the verdict until they
+  ask for it, because the stream is behind.
+- The jury has its own code. While it is open, the OBS page shows that code and
+  never the room's, so viewers cannot take a seat in the game.
+- Votes are rows in PostgreSQL. The journal records only how the jury voted as one.
+- One vote per browser, at most 30 per network address and 2,000 viewers per room.
+  Someone determined can still vote several times until Twitch login exists.
+
+A player who opens the jury page learns one more witness's version. That is accepted
+for the same reason as screenshots, below.
+
 ## Architecture
 
 - **TypeScript workspace with pnpm:** `packages/game` (rules and scenes, no I/O),
@@ -88,7 +114,7 @@ as hue, so color-blind players can take part.
   server finishes any phase whose deadline has passed.
 - **Players reconnect** to the same seat with a random token kept in the browser.
 - **The server decides what each client may know.** Every message goes through
-  one projection function per audience: innocent player, accomplice or stage. A
+  one projection function per audience: innocent player, accomplice, stage or jury. A
   player's scene arrives with no sign that it was altered.
 - **Retention:** rooms and player names are deleted after 7 days. Results without
   names are kept for tuning.
@@ -127,11 +153,9 @@ one kind of question is always easy.
 
 ## After the test
 
-Planned now, built only once the core game is fun. In order:
+In order:
 
-1. **Viewer jury.** Viewers join from their own browser and get their own version
-   of the crime, with its own wrong details. Together they count as one voter.
-   Voting windows allow for stream delay. Needs: the stage page.
+1. **Viewer jury.** Built, see above.
 2. **Twitch login.** Optional for hosts, to open a jury for their channel and
    limit it to followers or subscribers. For viewers, one vote per account.
    Needs: the jury.

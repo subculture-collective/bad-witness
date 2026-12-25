@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import pg from "pg";
-import { emptyRoom, evolve, type Room, type RoomEvent } from "@bad-witness/game";
+import { emptyRoom, evolve, type Room, type RoomEvent, type VoteCount } from "@bad-witness/game";
 
 export type Loaded = { room: Room; version: number };
 export type NewSeat = { playerId: string; token: string };
@@ -34,6 +34,18 @@ const MIGRATIONS = [
      caught boolean not null,
      winner text not null,
      questions jsonb not null
+   );`,
+  // Viewers' votes stay out of the journal: there can be thousands. The journal
+  // records how the jury voted as one, when the round finishes.
+  `alter table rooms add column jury_code text unique;
+   alter table round_results add column jury boolean not null default false;
+   create table jury_votes (
+     room_code text not null references rooms on delete cascade,
+     round integer not null,
+     voter bytea not null,
+     question text not null,
+     option text not null,
+     primary key (room_code, round, voter, question)
    );`,
 ];
 
@@ -101,6 +113,9 @@ export class Store {
         if (event.type === "player.left") {
           await db.query("delete from seats where room_code = $1 and player_id = $2", [code, event.id]);
         }
+        if (event.type === "jury.opened" || event.type === "jury.closed") {
+          await db.query("update rooms set jury_code = $2 where code = $1", [code, after.juryCode]);
+        }
         if (event.type === "round.finished") await this.#recordResult(db, after);
       }
       if (seat) await db.query("insert into seats values ($1, $2, $3)", [code, seat.playerId, hash(seat.token)]);
@@ -114,6 +129,37 @@ export class Store {
       [code, hash(token)],
     );
     return rows[0]?.player_id ?? null;
+  }
+
+  async roomForJury(juryCode: string): Promise<string | null> {
+    const { rows } = await this.#pool.query<{ code: string }>("select code from rooms where jury_code = $1", [juryCode]);
+    return rows[0]?.code ?? null;
+  }
+
+  async castVote(code: string, round: number, token: string, question: string, option: string): Promise<void> {
+    await this.#pool.query(
+      `insert into jury_votes (room_code, round, voter, question, option) values ($1, $2, $3, $4, $5)
+       on conflict (room_code, round, voter, question) do update set option = excluded.option`,
+      [code, round, hash(token), question, option],
+    );
+  }
+
+  /** One viewer's votes in a round, by question. */
+  async votesOf(code: string, round: number, token: string): Promise<Record<string, string>> {
+    const { rows } = await this.#pool.query<{ question: string; option: string }>(
+      "select question, option from jury_votes where room_code = $1 and round = $2 and voter = $3",
+      [code, round, hash(token)],
+    );
+    return Object.fromEntries(rows.map((row) => [row.question, row.option]));
+  }
+
+  async countVotes(code: string, round: number): Promise<VoteCount[]> {
+    const { rows } = await this.#pool.query<VoteCount>(
+      `select question, option, count(*)::int as count from jury_votes
+        where room_code = $1 and round = $2 group by question, option`,
+      [code, round],
+    );
+    return rows;
   }
 
   async roomsOnTheClock(): Promise<string[]> {
@@ -142,8 +188,9 @@ export class Store {
       contested: fact in dealt.falseVersions,
       right: result.filed[fact] === dealt.truth[fact],
     }));
-    await db.query("insert into round_results (players, wrong, caught, winner, questions) values ($1, $2, $3, $4, $5)", [
+    await db.query("insert into round_results (players, wrong, caught, winner, questions, jury) values ($1, $2, $3, $4, $5, $6)", [
       room.roundPlayers.length, result.wrong, result.mostAccused === dealt.accomplice, result.winner, JSON.stringify(questions),
+      result.jury !== undefined,
     ]);
   }
 
