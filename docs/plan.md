@@ -192,7 +192,8 @@ In order:
 
 1. **Viewer jury.** Built, see above.
 2. **Twitch login.** Built, and switched on at badwitness.subcult.tv since 2026-12-25.
-   Still to check: a login with a real Twitch account.
+   A host and a viewer on a jury for followers have logged in with real accounts. Not
+   tried with real accounts: a viewer who is refused, and a jury for subscribers.
 3. **More scenes and a scene editor.** The night platform, the museum and an
    internal editor are built. The editor makes locations without code and runs only on the
    development server, see the README. Opening it to players needs cleaning of the
