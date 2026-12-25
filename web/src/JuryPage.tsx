@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { WHO, type Scene, type View } from "@bad-witness/game";
+import { WHO, type JuryRule, type Scene, type View } from "@bad-witness/game";
 import { CRIME_MS } from "./art/Crime.tsx";
 import { useRoom, useTicking, type RoomLink } from "./connection.ts";
-import { QuestionCard, ReplayScreen, Suspects, Timer, Watch } from "./RoomPage.tsx";
+import { LOGIN_PROBLEMS, logIn, loginResult } from "./login.ts";
+import { juryOf, QuestionCard, ReplayScreen, Suspects, Timer, Watch } from "./RoomPage.tsx";
 
 /** For viewers of a stream. Nothing here may give away what the stream has not shown yet. */
 export function JuryPage({ code }: { code: string }) {
@@ -17,7 +18,8 @@ export function JuryPage({ code }: { code: string }) {
       </main>
     );
   }
-  if (!view) return <main className="page center"><p>Finding you a seat…</p></main>;
+  if (view?.juryRule && link.needsLogin) return <LogIn code={code} rule={view.juryRule} />;
+  if (!view || (view.juryRule && !link.ballot)) return <main className="page center"><p>Finding you a seat…</p></main>;
   return (
     <>
       {status === "lost" && <p className="banner" role="status">Connection lost. Getting you back in…</p>}
@@ -25,6 +27,25 @@ export function JuryPage({ code }: { code: string }) {
       {/* A new round starts with nothing watched. */}
       <Round key={view.round} code={code} link={link} view={view} />
     </>
+  );
+}
+
+function LogIn({ code, rule }: { code: string; rule: JuryRule }) {
+  const { who, channel } = rule;
+  const [problem, setProblem] = useState(
+    loginResult === "refused"
+      ? `Your Twitch account ${who === "followers" ? "does not follow" : "is not subscribed to"} ${channel.name}.`
+      : (loginResult && LOGIN_PROBLEMS[loginResult]) || "",
+  );
+  return (
+    <main className="page center">
+      <h1>{juryOf(rule)}</h1>
+      <p>Log in so that everyone gets one vote.</p>
+      {problem && <p role="alert" className="problem">{problem}</p>}
+      <button className="big" onClick={async () => setProblem(await logIn({ jury: code }))}>Log in with Twitch</button>
+      {who !== "twitch" && <a href={`https://www.twitch.tv/${channel.login}`}>{channel.name} on Twitch</a>}
+      <p className="small jury-rules">We ask Twitch {who === "twitch" ? "who you are" : who === "followers" ? "whether you follow this channel" : "whether you subscribe to this channel"}, once, and then give up our access. Your name is not stored, and your votes are deleted a week after the room was last used.</p>
+    </main>
   );
 }
 

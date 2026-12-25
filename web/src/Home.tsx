@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { dealCase } from "@bad-witness/game";
 import { Crime, CRIME_MS, FRAME_MS } from "./art/Crime.tsx";
 import { useTicking } from "./connection.ts";
+import { LOGIN_PROBLEMS, loginResult } from "./login.ts";
 
 const now = () => performance.now();
 const ROOM_CODE_LENGTH = 5;
@@ -10,7 +11,7 @@ const JURY_CODE_LENGTH = 6;
 
 export function Home() {
   const [code, setCode] = useState("");
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>((loginResult && LOGIN_PROBLEMS[loginResult]) || null);
   const [busy, setBusy] = useState(false);
 
   const create = async () => {

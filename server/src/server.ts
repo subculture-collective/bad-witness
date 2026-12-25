@@ -2,14 +2,16 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import sirv from "sirv";
 import { WebSocketServer, type WebSocket } from "ws";
 import { z } from "zod";
-import type { ClientMessage, ServerMessage } from "@bad-witness/game";
+import { RuleError, type ClientMessage, type ServerMessage } from "@bad-witness/game";
 import type { Client, Hub } from "./hub.ts";
 import { RateLimit } from "./limits.ts";
 import type { Store } from "./store.ts";
+import type { Purpose, Twitch, Visitor } from "./twitch.ts";
 
 const MAX_MESSAGE_BYTES = 2_048;
 const MAX_BUFFERED_BYTES = 256 * 1_024;
 const HEARTBEAT_MS = 30_000;
+const LOGIN_COOKIE = "bw_login";
 
 const clientMessage: z.ZodType<ClientMessage> = z.discriminatedUnion("t", [
   z.strictObject({ t: z.literal("join"), name: z.string().max(200) }),
@@ -23,17 +25,24 @@ const clientMessage: z.ZodType<ClientMessage> = z.discriminatedUnion("t", [
   z.strictObject({ t: z.literal("vote"), question: z.string().max(50), option: z.string().max(50) }),
 ]);
 
+const loginRequest = z.union([
+  z.strictObject({ room: z.string().regex(/^[A-Z]{5}$/), token: z.string().max(100), who: z.enum(["twitch", "followers", "subscribers"]) }),
+  z.strictObject({ jury: z.string().regex(/^[A-Z]{6}$/) }),
+]);
+
 export type ServerOptions = {
   hub: Hub;
   store: Store;
   webDir?: string | undefined;
   /** Header the reverse proxy sets to the visitor's address. Unset means no proxy. */
   clientIpHeader?: string | undefined;
+  /** Without it, juries are open to anyone with the link. */
+  twitch?: Twitch | undefined;
 };
 
 export type GameServer = { http: Server; stop(): Promise<void> };
 
-export function createGameServer({ hub, store, webDir, clientIpHeader }: ServerOptions): GameServer {
+export function createGameServer({ hub, store, webDir, clientIpHeader, twitch }: ServerOptions): GameServer {
   const newRooms = new RateLimit(20, 10 * 60_000);
   const lookups = new RateLimit(120, 60_000);
   const serveWeb = webDir ? sirv(webDir, { single: true, etag: true }) : null;
@@ -45,7 +54,8 @@ export function createGameServer({ hub, store, webDir, clientIpHeader }: ServerO
 
   const http = createServer((req, res) => {
     route(req, res).catch((error: unknown) => {
-      console.error(`${req.method} ${req.url} failed:`, error);
+      // Only the path: the query of a login holds a code.
+      console.error(`${req.method} ${pathOf(req)} failed:`, error);
       if (!res.headersSent) json(res, 500, { error: "Something went wrong." });
       else res.end();
     });
@@ -64,6 +74,9 @@ export function createGameServer({ hub, store, webDir, clientIpHeader }: ServerO
       if (!newRooms.take(addressOf(req))) return json(res, 429, { error: "Too many new rooms. Wait a few minutes." });
       return json(res, 201, { code: await hub.createRoom() });
     }
+    if (path === "/api/config" && req.method === "GET") return json(res, 200, { twitch: twitch !== undefined });
+    if (twitch && path === "/api/twitch/login" && req.method === "POST") return beginLogin(twitch, req, res);
+    if (twitch && path === "/api/twitch/callback" && req.method === "GET") return finishLogin(twitch, req, res);
     const code = /^\/api\/rooms\/([A-Z]{5})$/.exec(path)?.[1];
     if (code && req.method === "GET") {
       if (!lookups.take(addressOf(req))) return json(res, 429, { error: "Too many tries. Wait a minute." });
@@ -72,6 +85,61 @@ export function createGameServer({ hub, store, webDir, clientIpHeader }: ServerO
     if (path.startsWith("/api/") || !serveWeb) return json(res, 404, { error: "Not found." });
     serveWeb(req, res);
   }
+
+  async function beginLogin(twitch: Twitch, req: IncomingMessage, res: ServerResponse): Promise<void> {
+    if (!sameOrigin(req)) return json(res, 403, { error: "Wrong origin." });
+    if (!lookups.take(addressOf(req))) return json(res, 429, { error: "Too many tries. Wait a minute." });
+    const request = loginRequest.safeParse(parseJson(await readBody(req)));
+    if (!request.success) return json(res, 400, { error: "That request was not understood." });
+    let begun;
+    if ("room" in request.data) {
+      const { room, token, who } = request.data;
+      const playerId = await store.playerForToken(room, token);
+      if (!playerId) return json(res, 403, { error: "You are not in this room." });
+      begun = twitch.begin({ for: "host", room, playerId, who }, "twitch");
+    } else {
+      const { jury } = request.data;
+      const rule = await hub.juryRule(jury);
+      if (!rule) return json(res, 404, { error: "This jury is closed." });
+      begun = twitch.begin({ for: "viewer", jury }, rule.who);
+    }
+    res.setHeader("Set-Cookie", loginCookie(begun.nonce, 600));
+    json(res, 200, { url: begun.url });
+  }
+
+  /** Twitch sends people back here. What happened goes in the fragment, which browsers do not send on. */
+  async function finishLogin(twitch: Twitch, req: IncomingMessage, res: ServerResponse): Promise<void> {
+    const query = new URL(req.url ?? "/", "http://localhost").searchParams;
+    const nonce = new RegExp(`(?:^|; )${LOGIN_COOKIE}=([\\w-]+)`).exec(req.headers.cookie ?? "")?.[1] ?? "";
+    const purpose = twitch.readState(query.get("state") ?? "", nonce);
+    res.setHeader("Set-Cookie", loginCookie("", 0));
+    if (!purpose) return redirect(res, "/#login=expired");
+    const page = purpose.for === "host" ? `/r/${purpose.room}` : `/j/${purpose.jury}`;
+    const code = query.get("code");
+    if (!code) return redirect(res, `${page}#login=cancelled`);
+    let outcome = "login=failed";
+    try {
+      outcome = await twitch.as(code, (visitor) => admit(twitch, purpose, visitor));
+    } catch (error) {
+      if (!(error instanceof RuleError)) console.error("a Twitch login failed:", error);
+    }
+    redirect(res, `${page}#${outcome}`);
+  }
+
+  async function admit(twitch: Twitch, purpose: Purpose, visitor: Visitor): Promise<string> {
+    if (purpose.for === "host") {
+      const { room, playerId, who } = purpose;
+      if (who === "subscribers" && !visitor.canHaveSubscribers) return "login=no-subscribers";
+      await hub.openJury(room, playerId, { who, channel: visitor.channel });
+      return "login=done";
+    }
+    const rule = await hub.juryRule(purpose.jury);
+    if (!rule) return "login=done"; // The page itself says that the jury is closed.
+    return (await visitor.meets(rule)) ? `pass=${twitch.passFor(purpose.jury, visitor.id)}` : "login=refused";
+  }
+
+  const loginCookie = (value: string, seconds: number): string =>
+    `${LOGIN_COOKIE}=${value}; Path=/api/twitch; HttpOnly; SameSite=Lax; Max-Age=${seconds}${twitch?.secure ? "; Secure" : ""}`;
 
   const sockets = new WebSocketServer({ noServer: true, maxPayload: MAX_MESSAGE_BYTES });
   const alive = new WeakSet<WebSocket>();
@@ -163,6 +231,20 @@ const pathOf = (req: IncomingMessage): string => (req.url ?? "/").split("?", 1)[
 
 function parseJson(text: string): unknown {
   try { return JSON.parse(text); } catch { return undefined; }
+}
+
+async function readBody(req: IncomingMessage): Promise<string> {
+  let body = "";
+  for await (const chunk of req) {
+    body += String(chunk);
+    if (body.length > MAX_MESSAGE_BYTES) break;
+  }
+  return body;
+}
+
+function redirect(res: ServerResponse, location: string): void {
+  res.writeHead(303, { Location: location, "Cache-Control": "no-store" });
+  res.end();
 }
 
 function json(res: ServerResponse, status: number, body: unknown): void {

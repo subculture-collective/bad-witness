@@ -1,7 +1,7 @@
 import { randomBytes, randomInt } from "node:crypto";
 import {
   ballotFrom, checkVote, decide, evolve, hasJury, RuleError, viewFor,
-  type ClientMessage, type Command, type JuryBallot, type JuryStatus, type Room, type ServerMessage,
+  type ClientMessage, type Command, type JuryBallot, type JuryRule, type JuryStatus, type Room, type ServerMessage,
 } from "@bad-witness/game";
 import { VersionConflict, type NewSeat, type Store } from "./store.ts";
 
@@ -14,7 +14,7 @@ const RETRY_MS = 1_000;
 /** Votes are counted at most this often, however many viewers there are. */
 const COUNT_JURY_MS = 1_000;
 const MAX_JURORS = 2_000;
-/** Slows down one person voting many times. A login is what really stops it. */
+/** Slows down one person voting many times. Asking for a Twitch login is what stops it. */
 const MAX_VOTERS_PER_ADDRESS = 30;
 
 /** One open connection. */
@@ -55,12 +55,15 @@ type Live = {
 export class Hub {
   #store: Store;
   #now: () => number;
+  #isPass: (juryCode: string, pass: string) => boolean;
   #live = new Map<string, Promise<Live | null>>();
   #closed = false;
 
-  constructor(store: Store, now: () => number = Date.now) {
+  /** `isPass` checks the pass a viewer gets for logging in. Without it nobody can join a jury that needs one. */
+  constructor(store: Store, now: () => number = Date.now, isPass: (juryCode: string, pass: string) => boolean = () => false) {
     this.#store = store;
     this.#now = now;
+    this.#isPass = isPass;
   }
 
   /** Picks up every round that was running when the server last stopped. */
@@ -81,6 +84,17 @@ export class Hub {
 
   exists(code: string): Promise<boolean> {
     return this.#store.roomExists(code);
+  }
+
+  /** Who may vote on a jury, or null when it is closed or open to anyone. */
+  async juryRule(juryCode: string): Promise<JuryRule | null> {
+    const code = await this.#store.roomForJury(juryCode);
+    return (code && (await this.#store.load(code))?.room.juryRule) || null;
+  }
+
+  /** Opens a jury that only some Twitch users may vote on. */
+  async openJury(code: string, playerId: string, rule: JuryRule): Promise<void> {
+    await this.#dispatch(code, { type: "openJury", playerId, code: randomCode(JURY_CODE_LENGTH), rule });
   }
 
   /** `code` is the room's code, or the jury's code for a viewer. */
@@ -185,12 +199,18 @@ export class Hub {
     const live = await this.#get(code);
     if (!live || client.kind !== "jury") throw new RuleError("NOT_JURY", "That is for the jury.");
     if (message.t === "juror") {
-      const known = live.voters.get(client.address) ?? new Set<string>();
-      if (!known.has(message.token) && known.size >= MAX_VOTERS_PER_ADDRESS) {
-        throw new RuleError("TOO_MANY_VOTERS", "Too many people are voting from your network.");
+      const { juryCode, juryRule } = live.room;
+      if (juryRule) {
+        if (!juryCode || !this.#isPass(juryCode, message.token)) throw new RuleError("LOGIN_NEEDED", "Log in with Twitch to vote.");
+      } else {
+        const known = live.voters.get(client.address) ?? new Set<string>();
+        if (!known.has(message.token) && known.size >= MAX_VOTERS_PER_ADDRESS) {
+          throw new RuleError("TOO_MANY_VOTERS", "Too many people are voting from your network.");
+        }
+        live.voters.set(client.address, known.add(message.token));
       }
-      live.voters.set(client.address, known.add(message.token));
       client.voter = message.token;
+      this.#juryChanged(live);
     } else {
       if (message.t !== "vote" || !client.voter) throw new RuleError("NOT_JURY", "Join the jury first.");
       checkVote(live.room, message.question, message.option, this.#now());
@@ -295,7 +315,7 @@ export class Hub {
     const now = this.#now();
     const { room, leaning } = live;
     const jury: JuryStatus | null = room.juryCode
-      ? { watching: live.jurors.size, leaning: leaning.round === room.round ? leaning.picks : {} }
+      ? { watching: countVoters(live), leaning: leaning.round === room.round ? leaning.picks : {} }
       : null;
     for (const client of live.clients) {
       const audience = client.playerId ? ({ kind: "player", id: client.playerId } as const) : ({ kind: "stage" } as const);
@@ -327,6 +347,13 @@ export class Hub {
       }
     }, COUNT_JURY_MS);
   }
+}
+
+/** Viewers who still have to log in are not on the jury yet. */
+function countVoters(live: Live): number {
+  let count = 0;
+  for (const { voter } of live.jurors) if (voter) count++;
+  return count;
 }
 
 const randomCode = (length: number): string =>

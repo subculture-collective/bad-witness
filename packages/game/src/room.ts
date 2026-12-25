@@ -1,6 +1,6 @@
 import { dealCase, JURY, MAX_PLAYERS, MIN_PLAYERS, type Case } from "./case.ts";
 import type { FactId } from "./facts.ts";
-import type { JuryBallot } from "./jury.ts";
+import type { JuryBallot, JuryRule } from "./jury.ts";
 
 export type Phase = "lobby" | "role" | "watch" | "report" | "accuse" | "jury" | "replay";
 type TimedPhase = Exclude<Phase, "lobby" | "role" | "replay">;
@@ -40,6 +40,8 @@ export type Room = {
   result: Result | null;
   /** The public code viewers use. Null when no jury is open. */
   juryCode: string | null;
+  /** Null when anyone with the code may vote. */
+  juryRule: JuryRule | null;
 };
 
 export type Command =
@@ -48,7 +50,7 @@ export type Command =
   | { type: "start"; playerId: string; seed: string }
   | { type: "pick"; playerId: string; fact: string; option: string }
   | { type: "accuse"; playerId: string; target: string }
-  | { type: "openJury"; playerId: string; code: string }
+  | { type: "openJury"; playerId: string; code: string; rule?: JuryRule }
   | { type: "closeJury"; playerId: string }
   /** `jury` is how the viewers voted. It matters only when the jury phase ends. */
   | { type: "tick"; jury?: JuryBallot };
@@ -61,7 +63,7 @@ export type RoomEvent =
   | { type: "answer.picked"; playerId: string; fact: FactId; option: string }
   | { type: "accusation.made"; playerId: string; target: string }
   | { type: "round.finished"; result: Result; at: number }
-  | { type: "jury.opened"; code: string }
+  | { type: "jury.opened"; code: string; rule?: JuryRule }
   | { type: "jury.closed" };
 
 export class RuleError extends Error {
@@ -76,7 +78,7 @@ export class RuleError extends Error {
 export const emptyRoom = (): Room => ({
   phase: "lobby", players: [], round: 0, startedAt: null, deadline: null,
   dealt: null, roundPlayers: [], picks: {}, accusations: {}, result: null,
-  juryCode: null,
+  juryCode: null, juryRule: null,
 });
 
 /** Whether this round was dealt with a jury in it. */
@@ -136,7 +138,7 @@ export function decide(room: Room, command: Command, now: number): RoomEvent[] {
     case "openJury":
       requireSeat(room, command.playerId);
       if (!betweenRounds(room)) throw new RuleError("ROUND_RUNNING", "You can open a jury when the round ends.");
-      return room.juryCode ? [] : [{ type: "jury.opened", code: command.code }];
+      return room.juryCode ? [] : [{ type: "jury.opened", code: command.code, ...(command.rule && { rule: command.rule }) }];
     case "closeJury":
       requireSeat(room, command.playerId);
       if (!betweenRounds(room)) throw new RuleError("ROUND_RUNNING", "You can close the jury when the round ends.");
@@ -175,9 +177,9 @@ export function evolve(room: Room, event: RoomEvent): Room {
     case "round.finished":
       return { ...room, phase: "replay", startedAt: event.at, deadline: null, result: event.result };
     case "jury.opened":
-      return { ...room, juryCode: event.code };
+      return { ...room, juryCode: event.code, juryRule: event.rule ?? null };
     case "jury.closed":
-      return { ...room, juryCode: null };
+      return { ...room, juryCode: null, juryRule: null };
   }
 }
 

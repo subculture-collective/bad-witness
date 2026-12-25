@@ -5,6 +5,7 @@ import type { ClientMessage, JuryStatus, ServerMessage, View } from "@bad-witnes
 import { Hub } from "../src/hub.ts";
 import { createGameServer } from "../src/server.ts";
 import { Store } from "../src/store.ts";
+import { Twitch, type TwitchOptions } from "../src/twitch.ts";
 
 const ADMIN_URL = process.env.TEST_DATABASE_URL ?? "postgres://postgres:dev@127.0.0.1:55439/postgres";
 
@@ -34,15 +35,17 @@ export type Running = { hub: Hub; store: FlakyStore; origin: string; stop(): Pro
 export async function startServer(
   databaseUrl: string,
   clock: { now: number },
-  { port = 0, webDir }: { port?: number; webDir?: string } = {},
+  { port = 0, webDir, twitch: options }: { port?: number; webDir?: string; twitch?: TwitchOptions | undefined } = {},
 ): Promise<Running> {
   const store = new FlakyStore(databaseUrl);
   await store.migrate();
-  const hub = new Hub(store, () => clock.now);
+  const twitch = options && new Twitch(options, () => clock.now);
+  const hub = new Hub(store, () => clock.now, twitch && ((juryCode, pass) => twitch.isPass(juryCode, pass)));
   await hub.resume();
-  const game = createGameServer({ hub, store, webDir });
+  const game = createGameServer({ hub, store, webDir, twitch });
   await new Promise<void>((done) => game.http.listen(port, "127.0.0.1", done));
   const origin = `127.0.0.1:${(game.http.address() as AddressInfo).port}`;
+  if (options) options.publicUrl = `http://${origin}`;
   return {
     hub, store, origin,
     async stop() {
