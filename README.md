@@ -82,7 +82,8 @@ three are set:
 | `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET` | From an application registered at <https://dev.twitch.tv/console/apps> |
 | `PUBLIC_URL` | Where the site is, such as `https://badwitness.subcult.tv` |
 
-Give the application the redirect address `<PUBLIC_URL>/api/twitch/callback`. On
+Give the application the redirect address `<PUBLIC_URL>/api/twitch/callback`. With a
+wrong one, Twitch still shows its login page, so a working page proves nothing. On
 Almaz the ID and secret go in `/srv/apps/bad-witness/.env`, and
 `deploy/compose.yml` sets the address. Tests use a fake Twitch and need none of this.
 

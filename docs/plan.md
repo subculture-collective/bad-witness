@@ -191,8 +191,8 @@ one kind of question is always easy.
 In order:
 
 1. **Viewer jury.** Built, see above.
-2. **Twitch login.** Built and tested against a fake Twitch. Needs: a registered
-   Twitch application, see the README.
+2. **Twitch login.** Built, and switched on at badwitness.subcult.tv since 2026-12-25.
+   Still to check: a login with a real Twitch account.
 3. **More scenes and a scene editor.** The night platform, the museum and an
    internal editor are built. The editor makes locations without code and runs only on the
    development server, see the README. Opening it to players needs cleaning of the
