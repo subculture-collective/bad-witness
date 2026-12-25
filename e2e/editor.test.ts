@@ -37,6 +37,7 @@ const save = async () => { await button("Save").click(); await page.getByText(/^
 
 describe("the scene editor", () => {
   it("moves what is dragged by the distance it was dragged, and can undo it", async () => {
+    await page.getByLabel("Location", { exact: true }).selectOption("platform");
     const before = await read("platform");
     const machine = (file: LocationFile) => file.items.find(({ name }) => name === "Snack machine")!;
     const preview = (await page.locator(".preview").boundingBox())!;

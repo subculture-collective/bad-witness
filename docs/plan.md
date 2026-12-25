@@ -1,7 +1,7 @@
 # Bad Witness: build plan
 
-Status, 2026-12-24: the first version is live, with the viewer jury and a second
-location. Nobody has played it with six people yet. The owner chose to build on as if that test had
+Status, 2026-12-24: the first version is live, with the viewer jury and three
+locations. Nobody has played it with six people yet. The owner chose to build on as if that test had
 gone well, so rules marked *tune* are still untested starting values.
 
 ## Goal
@@ -24,7 +24,7 @@ is honest and partly wrong.
 
 ### Locations
 
-The street is the first. The night platform is the second. A round never happens
+There are three: the street, the night platform and the museum. A round never happens
 where the last one did, so nobody watches knowing the questions of a minute ago.
 
 - **A location is a file** in `packages/game/src/locations`: its facts, its
@@ -193,8 +193,8 @@ In order:
 1. **Viewer jury.** Built, see above.
 2. **Twitch login.** Built and tested against a fake Twitch. Needs: a registered
    Twitch application, see the README.
-3. **More scenes and a scene editor.** The night platform and an internal
-   editor are built. The editor makes locations without code and runs only on the
+3. **More scenes and a scene editor.** The night platform, the museum and an
+   internal editor are built. The editor makes locations without code and runs only on the
    development server, see the README. Opening it to players needs cleaning of the
    SVG they upload, and review and reporting tools.
 4. **Built-in voice.** Only if joining a Discord call proves to be an obstacle.
