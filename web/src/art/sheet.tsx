@@ -1,6 +1,6 @@
 /** Development page (/art.html): every part at once, or one moment of a scene with ?t=. */
 import { createRoot } from "react-dom/client";
-import { COLORS, dealCase, type Scene } from "@bad-witness/game";
+import { COLORS, dealCase, LOCATION_FILES, type Scene } from "@bad-witness/game";
 import { AnimalHead, HEADS } from "./animals.tsx";
 import { Crime } from "./Crime.tsx";
 import "./crime.css";
@@ -9,8 +9,8 @@ import { CARRIED, HATS, LOOT, SIGNS, TOOLS, TRASH, VEHICLES } from "./things.tsx
 
 const query = new URLSearchParams(location.search);
 const scene: Scene = {
-  ...dealCase(query.get("seed") ?? "sheet", ["a", "b", "c", "d"]).truth,
-  ...(JSON.parse(query.get("set") ?? "{}") as Partial<Scene>),
+  ...dealCase(query.get("seed") ?? "sheet", ["a", "b", "c", "d"], { at: query.get("at") ?? undefined }).truth,
+  ...(JSON.parse(query.get("set") ?? "{}") as Scene),
 };
 
 const cell = (name: string, art: React.ReactNode, scale = 0.8, y = 110) => (
@@ -19,6 +19,20 @@ const cell = (name: string, art: React.ReactNode, scale = 0.8, y = 110) => (
     <figcaption>{name}</figcaption>
   </figure>
 );
+
+/** Drawings in files come in any size. */
+function Fitted({ name, svg }: { name: string; svg: string }) {
+  const fit = (el: SVGSVGElement | null) => {
+    const box = el && (el.firstElementChild as SVGGElement).getBBox();
+    if (box) el.setAttribute("viewBox", `${box.x - 12} ${box.y - 12} ${box.width + 24} ${box.height + 24}`);
+  };
+  return (
+    <figure>
+      <svg className="crime" ref={fit} style={{ aspectRatio: 1 }}><g dangerouslySetInnerHTML={{ __html: svg }} /></svg>
+      <figcaption>{name}</figcaption>
+    </figure>
+  );
+}
 
 const parts = (
   <main>
@@ -32,6 +46,10 @@ const parts = (
     {Object.entries(SIGNS).map(([n, art]) => cell(n, art, 1, 100))}
     {Object.entries(TRASH).map(([n, art]) => cell(n, art, 0.9, 150))}
     {Object.entries(VEHICLES).map(([n, v], i) => cell(n, <>{v.art(paper(COLORS[i + 2]!))}{v.front?.(paper(COLORS[i + 2]!))}</>, 0.48, 165))}
+    {Object.values(LOCATION_FILES).flatMap((file) => Object.entries(file.parts).flatMap(([set, drawings], s) =>
+      Object.entries(drawings).map(([value, svg], i) => (
+        <Fitted key={`${file.id} ${set} ${value}`} name={value} svg={svg.replaceAll("{color}", paper(COLORS[(s + i) % COLORS.length]!))} />
+      ))))}
   </main>
 );
 

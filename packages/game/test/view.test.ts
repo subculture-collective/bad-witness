@@ -46,7 +46,7 @@ describe("what may leave the server before the replay", () => {
 
   it("shows the stage nothing that depends on the case beyond the questions", async () => {
     await everyRound((room) => {
-      const swapped = { ...dealCase("unrelated", room.roundPlayers, room.juryCode !== null), questions: room.dealt!.questions };
+      const swapped = { ...dealCase("unrelated", room.roundPlayers, { jury: room.juryCode !== null }), questions: room.dealt!.questions };
       expect(viewFor(room, { kind: "stage" })).toEqual(viewFor({ ...room, dealt: swapped }, { kind: "stage" }));
     });
   });

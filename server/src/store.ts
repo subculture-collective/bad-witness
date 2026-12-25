@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import pg from "pg";
-import { emptyRoom, evolve, type Room, type RoomEvent, type VoteCount } from "@bad-witness/game";
+import { emptyRoom, evolve, STREET, type Room, type RoomEvent, type VoteCount } from "@bad-witness/game";
 
 export type Loaded = { room: Room; version: number };
 export type NewSeat = { playerId: string; token: string };
@@ -47,6 +47,8 @@ const MIGRATIONS = [
      option text not null,
      primary key (room_code, round, voter, question)
    );`,
+  // Versions from before this only knew the street, and still write here after a rollback.
+  `alter table round_results add column location text not null default 'street';`,
 ];
 
 const hash = (token: string): Buffer => createHash("sha256").update(token).digest();
@@ -188,9 +190,9 @@ export class Store {
       contested: fact in dealt.falseVersions,
       right: result.filed[fact] === dealt.truth[fact],
     }));
-    await db.query("insert into round_results (players, wrong, caught, winner, questions, jury) values ($1, $2, $3, $4, $5, $6)", [
+    await db.query("insert into round_results (players, wrong, caught, winner, questions, jury, location) values ($1, $2, $3, $4, $5, $6, $7)", [
       room.roundPlayers.length, result.wrong, result.mostAccused === dealt.accomplice, result.winner, JSON.stringify(questions),
-      result.jury !== undefined,
+      result.jury !== undefined, dealt.truth.location ?? STREET,
     ]);
   }
 

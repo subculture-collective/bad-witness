@@ -43,7 +43,7 @@ describe("the jury phase", () => {
     const wrong = options.find((o) => o !== truth[fact])!;
     // Two players against two: the jury decides.
     room.roundPlayers.forEach((playerId, i) => {
-      room = apply(room, { type: "pick", playerId, fact, option: i < 2 ? truth[fact] : wrong }, room.startedAt!);
+      room = apply(room, { type: "pick", playerId, fact, option: i < 2 ? truth[fact]! : wrong }, room.startedAt!);
     });
     room = endPhase(room);
     const [a, b] = room.roundPlayers.filter((id) => id !== accomplice) as [string, string];
@@ -52,7 +52,7 @@ describe("the jury phase", () => {
     room = endPhase(room);
 
     expect(close(room, abstain).result).toMatchObject({ filed: { [fact]: null }, mostAccused: null });
-    const ballot: JuryBallot = { picks: { [fact]: truth[fact] }, accused: accomplice };
+    const ballot: JuryBallot = { picks: { [fact]: truth[fact]! }, accused: accomplice };
     expect(close(room, ballot).result).toMatchObject({ filed: { [fact]: truth[fact] }, mostAccused: accomplice, jury: ballot });
   });
 });

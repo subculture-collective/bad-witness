@@ -57,6 +57,7 @@ describe("a full round over the network", () => {
     await db.end();
     expect(rows[0]).toMatchObject({ players: 6, wrong: replay!.result.wrong, caught: false, winner: replay!.result.winner });
     expect(rows[0].questions).toHaveLength(6);
+    expect(rows[0].location).toBe(replay!.truth.location);
     for (const name of [...NAMES, ...guests.map((g) => g.id)]) expect(JSON.stringify(rows[0])).not.toContain(`"${name}"`);
   });
 

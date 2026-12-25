@@ -87,7 +87,7 @@ function meFor(room: Room, id: string): Me {
       isAccomplice && phase === "report"
         ? dealt.questions.map(({ fact }) => ({
             fact,
-            truth: dealt.truth[fact],
+            truth: dealt.truth[fact]!,
             falseVersion: dealt.falseVersions[fact] ?? null,
           }))
         : null,

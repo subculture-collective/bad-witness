@@ -20,7 +20,8 @@ export type FactDefinition = {
   distinct?: string;
 };
 
-export const FACTS = {
+/** The first location, drawn in web/src/art/Street.tsx. Others are files in locations/. */
+export const STREET_FACTS = {
   thiefAnimal: { subject: "thief", question: "What animal was the thief?", values: ANIMALS, distinct: "animal" },
   thiefCoat: { subject: "thief", question: "What color was the thief's coat?", values: COLORS },
   thiefHat: { subject: "thief", question: "What was the thief wearing on their head?", values: ["fedora", "beanie", "top hat", "shower cap", "traffic cone", "bowler hat"] },
@@ -44,12 +45,9 @@ export const FACTS = {
   birds: { subject: "street", question: "How many birds sat on the wire?", values: ["one", "two", "three", "four", "five"] },
   bin: { subject: "street", question: "What was sticking out of the trash can?", values: ["fish bone", "guitar", "mannequin leg", "umbrella", "flowers"] },
 } as const satisfies Record<string, FactDefinition>;
+export type StreetScene = Record<keyof typeof STREET_FACTS, string>;
 
-export type FactId = keyof typeof FACTS;
-export type Scene = Record<FactId, string>;
-
-export const FACT_IDS = Object.keys(FACTS) as FactId[];
-
-export function factOf(id: FactId): FactDefinition {
-  return FACTS[id];
-}
+export type FactId = string;
+export type Facts = Record<FactId, FactDefinition>;
+/** What happened, by fact, and where. Rounds from before there were locations have none. */
+export type Scene = Record<FactId, string> & { location?: string };

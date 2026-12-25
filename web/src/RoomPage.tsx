@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { renderSVG } from "uqr";
 import {
-  COLORS, FACT_IDS, FACTS, JURY, MAX_PLAYERS, MIN_PLAYERS,
+  COLORS, differences, factsAt, JURY, MAX_PLAYERS, MIN_PLAYERS,
   type ClientMessage, type JuryRule, type JuryStatus, type Me, type Question, type Replay, type Scene, type View,
 } from "@bad-witness/game";
 import { Crime, CRIME_MS, FRAME_MS } from "./art/Crime.tsx";
@@ -345,7 +345,8 @@ export function ReplayScreen({ view, replay, children }: { view: View; replay: R
   const shown = chosen ?? witnesses[Math.floor(t / REPLAY_LOOP_MS) % witnesses.length]!;
   const time = Math.min(CRIME_MS, Math.max(0, t) % REPLAY_LOOP_MS);
   const scene = scenes[shown] ?? truth;
-  const wrongFacts = FACT_IDS.filter((fact) => scene[fact] !== truth[fact]);
+  const wrongFacts = differences(scene, truth);
+  const facts = factsAt(truth.location);
   const caught = result.mostAccused === accomplice;
 
   return (
@@ -364,7 +365,7 @@ export function ReplayScreen({ view, replay, children }: { view: View; replay: R
         {witnesses.map((id) => <button key={id} className="quiet" aria-pressed={shown === id} onClick={() => setChosen(id)}>{nameIn(view, id)}</button>)}
       </div>
       <ul className="mistakes">
-        {wrongFacts.map((fact) => <li key={fact}>{FACTS[fact].question} {nameIn(view, shown)} saw <b><Answer value={scene[fact]} /></b>. It was <b><Answer value={truth[fact]} /></b>.</li>)}
+        {wrongFacts.map((fact) => <li key={fact}>{facts[fact]!.question} {nameIn(view, shown)} saw <b><Answer value={scene[fact]!} /></b>. It was <b><Answer value={truth[fact]!} /></b>.</li>)}
       </ul>
       <ul className="filed" aria-label="The report you filed">
         {view.questions.map(({ fact, text }) => {
@@ -373,7 +374,7 @@ export function ReplayScreen({ view, replay, children }: { view: View; replay: R
           return (
             <li key={fact} className={right ? "right" : "wrong"}>
               <span className="small">{text}</span>
-              <span>{right ? "✓ " : "✗ "}<b>{filed ? <Answer value={filed} /> : "No agreement"}</b>{!right && <>, but it was <b><Answer value={truth[fact]} /></b></>}</span>
+              <span>{right ? "✓ " : "✗ "}<b>{filed ? <Answer value={filed} /> : "No agreement"}</b>{!right && <>, but it was <b><Answer value={truth[fact]!} /></b></>}</span>
             </li>
           );
         })}

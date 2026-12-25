@@ -1,0 +1,394 @@
+{
+  "id": "platform",
+  "name": "Night platform",
+  "description": "A theft on a station platform at night",
+  "facts": {
+    "thiefAnimal": {"subject":"thief","question":"What animal was the thief?","values":"animals"},
+    "thiefCoat": {"subject":"thief","question":"What color was the thief's coat?","values":"colors"},
+    "thiefHat": {
+      "subject": "thief",
+      "question": "What was the thief wearing on their head?",
+      "values": ["fedora","beanie","top hat","shower cap","traffic cone","bowler hat"]
+    },
+    "thiefHatColor": {"subject":"thief","question":"What color was the thing on the thief's head?","values":"colors"},
+    "decoy": {
+      "subject": "trick",
+      "question": "What did the thief throw to distract the conductor?",
+      "values": ["banana","alarm clock","rubber chicken","toy robot","disco ball"]
+    },
+    "treasure": {
+      "subject": "trick",
+      "question": "What was stolen from the luggage cart?",
+      "values": ["violin","birthday cake","typewriter","cactus","teapot","globe"]
+    },
+    "suitcases": {"subject":"cart","question":"How many suitcases were on the luggage cart?","values":["one","two","three","four","five"]},
+    "cartColor": {"subject":"cart","question":"What color was the luggage cart?","values":"colors"},
+    "passengerAnimal": {"subject":"passenger","question":"What animal was the passenger on the bench?","values":"animals"},
+    "passengerDoing": {
+      "subject": "passenger",
+      "question": "What was the passenger doing before the theft?",
+      "values": ["sleeping","reading","eating noodles","on the phone","knitting"]
+    },
+    "scarfColor": {"subject":"passenger","question":"What color was the passenger's scarf?","values":"colors"},
+    "conductorAnimal": {"subject":"conductor","question":"What animal was the conductor?","values":"animals"},
+    "conductorCoat": {"subject":"conductor","question":"What color was the conductor's coat?","values":"colors"},
+    "conductorHolding": {"subject":"conductor","question":"What was the conductor holding?","values":["lantern","flag","megaphone","pocket watch","sandwich"]},
+    "engineColor": {"subject":"train","question":"What color was the engine of the passing train?","values":"colors"},
+    "engineNumber": {"subject":"train","question":"What number was on the engine?","values":["7","13","42","88","99"]},
+    "cargo": {
+      "subject": "train",
+      "question": "What was the passing train carrying?",
+      "values": ["piano","giant pumpkin","rocket","giant duck","haystack"]
+    },
+    "wagonColor": {"subject":"train","question":"What color was the last wagon of the train?","values":"colors"},
+    "escape": {
+      "subject": "escape",
+      "question": "What did the thief escape on?",
+      "values": ["bathtub","wheelbarrow","giant snail","office chair","skateboard"]
+    },
+    "escapeColor": {"subject":"escape","question":"What color was the thing the thief escaped on?","values":"colors"},
+    "escapeSide": {"subject":"escape","question":"Which way did the thief escape?","values":["left","right"]},
+    "clock": {"subject":"station","question":"What time was on the station clock?","values":["3 o'clock","6 o'clock","9 o'clock","12 o'clock"]},
+    "platformNumber": {"subject":"station","question":"What was the platform number?","values":["1","2","3","4","5"]},
+    "benchColor": {"subject":"station","question":"What color was the bench?","values":"colors"},
+    "machineColor": {"subject":"station","question":"What color was the snack machine?","values":"colors"},
+    "poster": {"subject":"station","question":"What was on the big poster?","values":["palm tree","volcano","lighthouse","snowman","whale"]}
+  },
+  "parts": {
+    "decoys": {
+      "banana": "<path d=\"M-44-16Q-30 34 20 30Q46 24 48 4Q20 14-4-2Q-22-14-30-32Z\" fill=\"#f7d021\"/><path d=\"M-44-16L-30-32L-36-42L-50-30Z\" fill=\"#805018\"/>",
+      "alarm clock": "<circle cx=\"-26\" cy=\"-34\" r=\"15\" fill=\"#e8455f\"/><circle cx=\"26\" cy=\"-34\" r=\"15\" fill=\"#e8455f\"/><path d=\"M-30 26L-42 44H-26L-14 32ZM30 26L42 44H26L14 32Z\" fill=\"#8d939f\"/><circle cx=\"0\" cy=\"0\" r=\"38\" fill=\"#e8455f\"/><circle class=\"flat\" cx=\"0\" cy=\"0\" r=\"27\" fill=\"#fbf3e2\"/><path class=\"flat\" d=\"M0 0V-18M0 0L13 8\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"6\" stroke-linecap=\"round\" />",
+      "rubber chicken": "<path d=\"M-18-44Q-34-66-10-74Q10-78 12-58L10-40Q34-22 28 10Q24 30 6 32L10 58H-2L-6 34Q-34 28-32-2Q-30-26-18-44Z\" fill=\"#f4d35e\"/><path d=\"M-20-72Q-18-90-8-80Q0-92 6-76Z\" fill=\"#d3283d\"/><path d=\"M-22-62L-44-54L-22-50Z\" fill=\"#f0851b\"/><circle class=\"flat\" cx=\"-8\" cy=\"-62\" r=\"4\" fill=\"#17151b\"/>",
+      "toy robot": "<rect x=\"-4\" y=\"-66\" width=\"8\" height=\"16\" rx=\"0\" fill=\"#8d939f\"/><circle cx=\"0\" cy=\"-68\" r=\"8\" fill=\"#e8455f\"/><rect x=\"-28\" y=\"-52\" width=\"56\" height=\"38\" rx=\"6\" fill=\"#a9b4c6\"/><rect x=\"-36\" y=\"-12\" width=\"72\" height=\"46\" rx=\"6\" fill=\"#6f7f99\"/><rect x=\"-30\" y=\"34\" width=\"20\" height=\"18\" rx=\"3\" fill=\"#4b5569\"/><rect x=\"10\" y=\"34\" width=\"20\" height=\"18\" rx=\"3\" fill=\"#4b5569\"/><circle class=\"flat\" cx=\"-12\" cy=\"-34\" r=\"7\" fill=\"#f7d021\"/><circle class=\"flat\" cx=\"12\" cy=\"-34\" r=\"7\" fill=\"#f7d021\"/><path class=\"flat\" d=\"M-20 4H20M-20 18H20\" fill=\"none\" stroke=\"#f7d021\" stroke-width=\"6\" stroke-linecap=\"round\" />",
+      "disco ball": "<path class=\"flat\" d=\"M0-42V-70\" fill=\"none\" stroke=\"#c9ced8\" stroke-width=\"5\" stroke-linecap=\"round\" /><circle cx=\"0\" cy=\"0\" r=\"44\" fill=\"#b9c6e8\"/><path class=\"flat\" d=\"M-42-14H42M-44 6H44M-36 24H36M-28-32H28M-20-38Q-36 0-20 38M0-44V44M20-38Q36 0 20 38\" fill=\"none\" stroke=\"#5b6a9c\" stroke-width=\"4\" stroke-linecap=\"round\" /><circle class=\"flat\" cx=\"-14\" cy=\"-22\" r=\"7\" fill=\"#fff\"/><circle class=\"flat\" cx=\"18\" cy=\"14\" r=\"6\" fill=\"#f7a8c9\"/>"
+    },
+    "treasures": {
+      "violin": "<g transform=\"rotate(24)\"><path d=\"M-6-66H6V-8H-6Z\" fill=\"#4a2c18\"/><path d=\"M-10-78H10V-62H-10Z\" fill=\"#4a2c18\"/><path d=\"M-22-18Q0-30 22-18Q30-4 18 8Q32 20 26 36Q0 54-26 36Q-32 20-18 8Q-30-4-22-18Z\" fill=\"#b5622a\"/><path class=\"flat\" d=\"M-3-60V36M3-60V36\" fill=\"none\" stroke=\"#fbf3e2\" stroke-width=\"2\" stroke-linecap=\"round\" /></g>",
+      "birthday cake": "<rect x=\"-44\" y=\"4\" width=\"88\" height=\"38\" rx=\"5\" fill=\"#8b5636\"/><path d=\"M-44 4H44V14q-7 12-15 0q-7 12-15 0q-7 12-14 0q-7 12-15 0q-7 12-15 0q-7 12-14 0Z\" fill=\"#f8b7cf\"/><rect x=\"-30\" y=\"-28\" width=\"60\" height=\"32\" rx=\"5\" fill=\"#f8b7cf\"/><rect x=\"-22\" y=\"-52\" width=\"8\" height=\"24\" rx=\"0\" fill=\"#2f74d8\"/><rect x=\"-4\" y=\"-52\" width=\"8\" height=\"24\" rx=\"0\" fill=\"#f7d021\"/><rect x=\"14\" y=\"-52\" width=\"8\" height=\"24\" rx=\"0\" fill=\"#3fa35a\"/><circle class=\"flat\" cx=\"-18\" cy=\"-58\" r=\"6\" fill=\"#f0851b\"/><circle class=\"flat\" cx=\"0\" cy=\"-58\" r=\"6\" fill=\"#f0851b\"/><circle class=\"flat\" cx=\"18\" cy=\"-58\" r=\"6\" fill=\"#f0851b\"/>",
+      "typewriter": "<rect x=\"-26\" y=\"-54\" width=\"52\" height=\"34\" rx=\"0\" fill=\"#fbf3e2\"/><rect x=\"-46\" y=\"-24\" width=\"92\" height=\"18\" rx=\"8\" fill=\"#3b3748\"/><path d=\"M-40-8H40L52 40H-52Z\" fill=\"#4f8f88\"/><g class=\"flat\" fill=\"#fbf3e2\"><circle cx=\"-24\" cy=\"6\" r=\"5\"/><circle cx=\"-8\" cy=\"6\" r=\"5\"/><circle cx=\"8\" cy=\"6\" r=\"5\"/><circle cx=\"24\" cy=\"6\" r=\"5\"/><circle cx=\"-30\" cy=\"20\" r=\"5\"/><circle cx=\"-15\" cy=\"20\" r=\"5\"/><circle cx=\"0\" cy=\"20\" r=\"5\"/><circle cx=\"15\" cy=\"20\" r=\"5\"/><circle cx=\"30\" cy=\"20\" r=\"5\"/></g>",
+      "cactus": "<path d=\"M-16 14V-40Q-16-58 0-58Q16-58 16-40V-14H26V-32Q26-42 35-42Q44-42 44-32V-10Q44 4 30 4H16V14Z\" fill=\"#3fa35a\"/><path d=\"M-16 0H-28Q-42 0-42-14V-26Q-42-34-34-34Q-26-34-26-26V-16H-16Z\" fill=\"#3fa35a\"/><path d=\"M-30 10H30L22 42H-22Z\" fill=\"#c8643a\"/><circle cx=\"0\" cy=\"-60\" r=\"8\" fill=\"#f7a8c9\"/>",
+      "teapot": "<path d=\"M34-8Q64-22 60 6Q56 22 30 22\" fill=\"none\" stroke=\"#8d6fd0\" stroke-width=\"10\"/><path d=\"M-34-10L-66-20L-60-6L-36 26Q-26 40 0 40Q40 38 40 2Q38-26 0-26Q-26-26-34-10Z\" fill=\"#8d6fd0\"/><circle cx=\"0\" cy=\"-34\" r=\"9\" fill=\"#8d6fd0\"/>",
+      "globe": "<path d=\"M-24 42H24L14 28H-14Z\" fill=\"#805018\"/><circle cx=\"0\" cy=\"-10\" r=\"38\" fill=\"#5fb4dc\"/><g class=\"flat\"><path d=\"M-26-26Q-10-42 4-30Q10-18-4-12Q-14-2-22-10ZM8-6Q26-14 32 0Q24 20 10 14Q2 4 8-6Z\" fill=\"#3fa35a\"/></g><path class=\"flat\" d=\"M34-38Q58-6 30 26\" fill=\"none\" stroke=\"#d9b040\" stroke-width=\"7\" stroke-linecap=\"round\" />"
+    },
+    "suitcases": {
+      "one": "<rect x=\"-52.0\" y=\"-38\" width=\"96\" height=\"36\" rx=\"6\" fill=\"#a4613a\"/><path class=\"flat\" d=\"M-24.0 -36V-4M24.0 -36V-4\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"4\" stroke-linecap=\"round\" />",
+      "two": "<rect x=\"-52.0\" y=\"-38\" width=\"96\" height=\"36\" rx=\"6\" fill=\"#a4613a\"/><path class=\"flat\" d=\"M-24.0 -36V-4M24.0 -36V-4\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"4\" stroke-linecap=\"round\" /><rect x=\"-40.0\" y=\"-76\" width=\"88\" height=\"36\" rx=\"6\" fill=\"#3f8f8a\"/><path class=\"flat\" d=\"M-22.0 -74V-42M22.0 -74V-42\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"4\" stroke-linecap=\"round\" />",
+      "three": "<rect x=\"-52.0\" y=\"-38\" width=\"96\" height=\"36\" rx=\"6\" fill=\"#a4613a\"/><path class=\"flat\" d=\"M-24.0 -36V-4M24.0 -36V-4\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"4\" stroke-linecap=\"round\" /><rect x=\"-40.0\" y=\"-76\" width=\"88\" height=\"36\" rx=\"6\" fill=\"#3f8f8a\"/><path class=\"flat\" d=\"M-22.0 -74V-42M22.0 -74V-42\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"4\" stroke-linecap=\"round\" /><rect x=\"-54.0\" y=\"-114\" width=\"100\" height=\"36\" rx=\"6\" fill=\"#c0455a\"/><path class=\"flat\" d=\"M-25.0 -112V-80M25.0 -112V-80\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"4\" stroke-linecap=\"round\" />",
+      "four": "<rect x=\"-52.0\" y=\"-38\" width=\"96\" height=\"36\" rx=\"6\" fill=\"#a4613a\"/><path class=\"flat\" d=\"M-24.0 -36V-4M24.0 -36V-4\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"4\" stroke-linecap=\"round\" /><rect x=\"-40.0\" y=\"-76\" width=\"88\" height=\"36\" rx=\"6\" fill=\"#3f8f8a\"/><path class=\"flat\" d=\"M-22.0 -74V-42M22.0 -74V-42\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"4\" stroke-linecap=\"round\" /><rect x=\"-54.0\" y=\"-114\" width=\"100\" height=\"36\" rx=\"6\" fill=\"#c0455a\"/><path class=\"flat\" d=\"M-25.0 -112V-80M25.0 -112V-80\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"4\" stroke-linecap=\"round\" /><rect x=\"-38.0\" y=\"-152\" width=\"84\" height=\"36\" rx=\"6\" fill=\"#d9a23a\"/><path class=\"flat\" d=\"M-21.0 -150V-118M21.0 -150V-118\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"4\" stroke-linecap=\"round\" />",
+      "five": "<rect x=\"-52.0\" y=\"-38\" width=\"96\" height=\"36\" rx=\"6\" fill=\"#a4613a\"/><path class=\"flat\" d=\"M-24.0 -36V-4M24.0 -36V-4\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"4\" stroke-linecap=\"round\" /><rect x=\"-40.0\" y=\"-76\" width=\"88\" height=\"36\" rx=\"6\" fill=\"#3f8f8a\"/><path class=\"flat\" d=\"M-22.0 -74V-42M22.0 -74V-42\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"4\" stroke-linecap=\"round\" /><rect x=\"-54.0\" y=\"-114\" width=\"100\" height=\"36\" rx=\"6\" fill=\"#c0455a\"/><path class=\"flat\" d=\"M-25.0 -112V-80M25.0 -112V-80\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"4\" stroke-linecap=\"round\" /><rect x=\"-38.0\" y=\"-152\" width=\"84\" height=\"36\" rx=\"6\" fill=\"#d9a23a\"/><path class=\"flat\" d=\"M-21.0 -150V-118M21.0 -150V-118\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"4\" stroke-linecap=\"round\" /><rect x=\"-50.0\" y=\"-190\" width=\"92\" height=\"36\" rx=\"6\" fill=\"#6f5aa8\"/><path class=\"flat\" d=\"M-23.0 -188V-156M23.0 -188V-156\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"4\" stroke-linecap=\"round\" />"
+    },
+    "holding": {
+      "lantern": "<path class=\"flat\" d=\"M0 0V20\" fill=\"none\" stroke=\"#8d939f\" stroke-width=\"6\" stroke-linecap=\"round\" /><path d=\"M-22 24H22L16 12H-16Z\" fill=\"#5b616e\"/><rect x=\"-20\" y=\"24\" width=\"40\" height=\"52\" rx=\"4\" fill=\"#f7d021\"/><path class=\"flat\" d=\"M-20 24V76M0 24V76M20 24V76\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"5\" stroke-linecap=\"round\" /><rect x=\"-26\" y=\"74\" width=\"52\" height=\"12\" rx=\"3\" fill=\"#5b616e\"/><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#fbf3e2\"/>",
+      "flag": "<rect x=\"-5\" y=\"-120\" width=\"10\" height=\"150\" rx=\"0\" fill=\"#cf9a55\"/><path d=\"M5-118Q40-134 68-114T126-112V-46Q96-34 68-50T5-54Z\" fill=\"#e02134\"/><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#fbf3e2\"/>",
+      "megaphone": "<g transform=\"rotate(-14)\"><path d=\"M-14-16H14L86-52V52L14 16H-14Z\" fill=\"#f0851b\"/><rect x=\"80\" y=\"-58\" width=\"14\" height=\"116\" rx=\"5\" fill=\"#fbf3e2\"/><rect x=\"-24\" y=\"-14\" width=\"14\" height=\"28\" rx=\"4\" fill=\"#5b616e\"/></g><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#fbf3e2\"/>",
+      "pocket watch": "<path class=\"flat\" d=\"M0 0Q26 14 14 34\" fill=\"none\" stroke=\"#d9b040\" stroke-width=\"5\"/><circle cx=\"16\" cy=\"72\" r=\"36\" fill=\"#d9b040\"/><circle class=\"flat\" cx=\"16\" cy=\"72\" r=\"26\" fill=\"#fbf3e2\"/><path class=\"flat\" d=\"M16 72V54M16 72L28 78\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"5\" stroke-linecap=\"round\" /><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#fbf3e2\"/>",
+      "sandwich": "<g transform=\"translate(16 -14)\"><path d=\"M-46-22Q0-52 48-22L44-10H-42Z\" fill=\"#d9964a\"/><path d=\"M-50-10q9 14 17 2q9 14 17 0q9 14 17 0q9 14 17 0q9 12 34-4v-6H-50Z\" fill=\"#5fae4a\"/><rect x=\"-44\" y=\"2\" width=\"90\" height=\"10\" rx=\"3\" fill=\"#e8455f\"/><path d=\"M-44 12H46L42 30H-40Z\" fill=\"#d9964a\"/></g><circle cx=\"0\" cy=\"0\" r=\"14\" fill=\"#fbf3e2\"/>"
+    },
+    "cargo": {
+      "piano": "<path d=\"M-120-150H60Q120-146 116-96L112-60H-120Z\" fill=\"#23202b\"/><path d=\"M-120-154L70-230L96-216L-90-146Z\" fill=\"#3a3550\"/><rect x=\"-124\" y=\"-84\" width=\"120\" height=\"18\" rx=\"0\" fill=\"#fbf3e2\"/><path class=\"flat\" d=\"M-108-84V-72M-92-84V-72M-68-84V-72M-52-84V-72M-28-84V-72\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"7\" stroke-linecap=\"round\" /><rect x=\"-104\" y=\"-60\" width=\"16\" height=\"60\" rx=\"0\" fill=\"#23202b\"/><rect x=\"78\" y=\"-60\" width=\"16\" height=\"60\" rx=\"0\" fill=\"#23202b\"/>",
+      "giant pumpkin": "<ellipse cx=\"-62\" cy=\"-88\" rx=\"62\" ry=\"84\" fill=\"#e8791c\"/><ellipse cx=\"62\" cy=\"-88\" rx=\"62\" ry=\"84\" fill=\"#e8791c\"/><ellipse cx=\"0\" cy=\"-88\" rx=\"62\" ry=\"90\" fill=\"#f08a2a\"/><path d=\"M-12-172Q-14-206 14-216L26-204Q10-194 12-172Z\" fill=\"#4f8a3a\"/>",
+      "rocket": "<path d=\"M-140-84Q-60-140 60-134Q130-122 160-84Q130-46 60-36Q-60-30-140-84Z\" fill=\"#dfe4ee\"/><path d=\"M60-134Q130-122 160-84Q130-46 60-36Q84-84 60-134Z\" fill=\"#e02134\"/><path d=\"M-96-104L-156-160L-136-84L-156-10L-96-66Z\" fill=\"#e02134\"/><circle cx=\"4\" cy=\"-86\" r=\"24\" fill=\"#5fb4dc\"/>",
+      "giant duck": "<path d=\"M-130-96Q-100-60-40-76L-20-88Q60-100 104-70Q96-4 0-2Q-104-2-130-96Z\" fill=\"#f7d021\"/><circle cx=\"0\" cy=\"-150\" r=\"56\" fill=\"#f7d021\"/><path d=\"M-48-160L-104-146L-46-126Z\" fill=\"#f0851b\"/><circle class=\"flat\" cx=\"-20\" cy=\"-164\" r=\"8\" fill=\"#17151b\"/><path d=\"M4-62Q50-84 82-56Q60-22 16-32Z\" fill=\"#e5b81c\"/>",
+      "haystack": "<path d=\"M-124 0Q-134-120-40-170Q0-196 44-168Q136-116 124 0Z\" fill=\"#e0b548\"/><path class=\"flat\" d=\"M-84-30L-60-80M-40-20L-30-90M10-30L4-110M50-24L42-84M90-34L70-96M-20-120L-34-150M30-124L24-156\" fill=\"none\" stroke=\"#a87b22\" stroke-width=\"7\" stroke-linecap=\"round\" />"
+    },
+    "posters": {
+      "palm tree": "<rect x=\"-86\" y=\"-110\" width=\"172\" height=\"220\" fill=\"#8ec9d6\"/><g class=\"flat\"><rect x=\"-86\" y=\"54\" width=\"172\" height=\"56\" rx=\"0\" fill=\"#e9d9a4\"/><path d=\"M-10 70Q4 0-8-46L8-48Q22 0 12 70Z\" fill=\"#805018\"/><path d=\"M0-48Q-50-76-74-34Q-40-46 0-44ZM0-48Q50-82 76-38Q42-48 0-44ZM0-48Q-34-104-60-84Q-30-76 0-44ZM0-48Q30-106 60-88Q32-78 0-44Z\" fill=\"#2f8a4a\"/></g>",
+      "volcano": "<rect x=\"-86\" y=\"-110\" width=\"172\" height=\"220\" fill=\"#8ec9d6\"/><g class=\"flat\"><rect x=\"-86\" y=\"54\" width=\"172\" height=\"56\" rx=\"0\" fill=\"#e9d9a4\"/><path d=\"M-78 66L-22-44H22L78 66Z\" fill=\"#5d3a44\"/><path d=\"M-24-44Q-30 0-12 4Q-4-20 4 14Q14 24 16-14Q26-20 22-44Z\" fill=\"#e02134\"/><path d=\"M-26-50Q-46-92-8-94Q12-112 28-88Q52-74 24-50Z\" fill=\"#fbf7ec\"/></g>",
+      "lighthouse": "<rect x=\"-86\" y=\"-110\" width=\"172\" height=\"220\" fill=\"#8ec9d6\"/><g class=\"flat\"><rect x=\"-86\" y=\"54\" width=\"172\" height=\"56\" rx=\"0\" fill=\"#e9d9a4\"/><path d=\"M-24 70L-16-50H16L24 70Z\" fill=\"#fbf3e2\"/><path d=\"M-22 40L-20 10H20L22 40ZM-18-14L-16-40H16L18-14Z\" fill=\"#e02134\"/><rect x=\"-20\" y=\"-74\" width=\"40\" height=\"24\" rx=\"0\" fill=\"#f7d021\"/><path d=\"M-26-74L0-96L26-74Z\" fill=\"#17151b\"/><path d=\"M20-68L80-88V-40L20-56Z\" fill=\"#fff6c8\"/></g>",
+      "snowman": "<rect x=\"-86\" y=\"-110\" width=\"172\" height=\"220\" fill=\"#8ec9d6\"/><g class=\"flat\"><rect x=\"-86\" y=\"54\" width=\"172\" height=\"56\" rx=\"0\" fill=\"#e9d9a4\"/><circle cx=\"0\" cy=\"38\" r=\"38\" fill=\"#fff\"/><circle cx=\"0\" cy=\"-18\" r=\"28\" fill=\"#fff\"/><circle cx=\"0\" cy=\"-60\" r=\"21\" fill=\"#fff\"/><path d=\"M-24-74H24V-80H14V-104H-14V-80H-24Z\" fill=\"#17151b\"/><path d=\"M2-60L30-54L2-52Z\" fill=\"#f0851b\"/><circle cx=\"-8\" cy=\"-66\" r=\"4\" fill=\"#17151b\"/><circle cx=\"8\" cy=\"-66\" r=\"4\" fill=\"#17151b\"/><circle cx=\"0\" cy=\"-22\" r=\"5\" fill=\"#17151b\"/><circle cx=\"0\" cy=\"-6\" r=\"5\" fill=\"#17151b\"/></g>",
+      "whale": "<rect x=\"-86\" y=\"-110\" width=\"172\" height=\"220\" fill=\"#8ec9d6\"/><g class=\"flat\"><rect x=\"-86\" y=\"54\" width=\"172\" height=\"56\" rx=\"0\" fill=\"#e9d9a4\"/><path d=\"M-76 20Q-70-34 0-34Q50-34 58 6L84-20V30L52 34Q30 62-20 58Q-72 54-76 20Z\" fill=\"#2f5fa8\"/><circle cx=\"-46\" cy=\"8\" r=\"6\" fill=\"#fff\"/><path d=\"M-26-40Q-30-70-52-72M-26-40Q-24-72 0-74\" fill=\"none\" stroke=\"#fff\" stroke-width=\"8\"/></g>"
+    },
+    "rides": {
+      "bathtub": "<path d=\"M-146-122H146Q142-26 90-22H-90Q-142-26-146-122Z\" fill=\"{color}\"/><rect x=\"-158\" y=\"-136\" width=\"316\" height=\"20\" rx=\"10\" fill=\"#fbf3e2\"/><circle cx=\"-84\" cy=\"-20\" r=\"20\" fill=\"#17151b\"/><circle class=\"flat\" cx=\"-84\" cy=\"-20\" r=\"8\" fill=\"#c9ced8\"/><circle cx=\"84\" cy=\"-20\" r=\"20\" fill=\"#17151b\"/><circle class=\"flat\" cx=\"84\" cy=\"-20\" r=\"8\" fill=\"#c9ced8\"/><circle cx=\"-100\" cy=\"-150\" r=\"13\" fill=\"#cfe9f5\"/><circle cx=\"-74\" cy=\"-156\" r=\"18\" fill=\"#cfe9f5\"/><circle cx=\"98\" cy=\"-154\" r=\"16\" fill=\"#cfe9f5\"/>",
+      "wheelbarrow": "<path d=\"M-60-60L-190-104\" fill=\"none\" stroke=\"#cf9a55\" stroke-width=\"12\"/><path d=\"M-130-132H130L78-44H-78Z\" fill=\"{color}\"/><path class=\"flat\" d=\"M-112-112H112\" fill=\"none\" stroke=\"#fbf3e2\" stroke-width=\"6\" stroke-linecap=\"round\" /><path d=\"M-70-48L-86 0H-70L-50-48Z\" fill=\"#5b616e\"/><circle cx=\"84\" cy=\"-32\" r=\"32\" fill=\"#17151b\"/><circle class=\"flat\" cx=\"84\" cy=\"-32\" r=\"13\" fill=\"#c9ced8\"/>",
+      "giant snail": "<path d=\"M-170 0Q-176-30-120-34H96Q120-60 116-104L140-108Q168-60 150-22Q142 0 110 0Z\" fill=\"#d8b98a\"/><path class=\"flat\" d=\"M122-108L112-150M138-108L148-148\" fill=\"none\" stroke=\"#d8b98a\" stroke-width=\"8\" stroke-linecap=\"round\" /><circle class=\"flat\" cx=\"112\" cy=\"-154\" r=\"9\" fill=\"#17151b\"/><circle class=\"flat\" cx=\"148\" cy=\"-152\" r=\"9\" fill=\"#17151b\"/><path d=\"M-120-32Q-134-146-16-150Q98-146 88-32Z\" fill=\"{color}\"/><path class=\"flat\" d=\"M-16-34Q-76-38-74-86Q-66-122-18-120Q30-114 28-78Q20-52-16-56Q-40-66-30-86\" fill=\"none\" stroke=\"#fbf3e2\" stroke-width=\"8\" stroke-linecap=\"round\" />",
+      "office chair": "<rect x=\"-8\" y=\"-54\" width=\"16\" height=\"34\" rx=\"0\" fill=\"#5b616e\"/><path class=\"flat\" d=\"M-66-12L0-24L66-12M0-24V-10\" fill=\"none\" stroke=\"#5b616e\" stroke-width=\"12\" stroke-linecap=\"round\" /><circle cx=\"-66\" cy=\"-11\" r=\"11\" fill=\"#17151b\"/><circle cx=\"66\" cy=\"-11\" r=\"11\" fill=\"#17151b\"/><circle cx=\"0\" cy=\"-10\" r=\"10\" fill=\"#17151b\"/><rect x=\"-84\" y=\"-78\" width=\"168\" height=\"26\" rx=\"12\" fill=\"{color}\"/><path d=\"M-116-206Q-120-222-98-222H-86Q-74-222-72-206L-62-86H-86Z\" fill=\"{color}\"/>",
+      "skateboard": "<path d=\"M-170-86Q-150-62-120-62H120Q150-62 170-86L160-94Q142-78 118-78H-118Q-142-78-160-94Z\" fill=\"{color}\"/><rect x=\"-100\" y=\"-62\" width=\"14\" height=\"24\" rx=\"0\" fill=\"#8d939f\"/><rect x=\"86\" y=\"-62\" width=\"14\" height=\"24\" rx=\"0\" fill=\"#8d939f\"/><circle cx=\"-93\" cy=\"-24\" r=\"24\" fill=\"{color}\"/><circle cx=\"93\" cy=\"-24\" r=\"24\" fill=\"{color}\"/><circle class=\"flat\" cx=\"-93\" cy=\"-24\" r=\"9\" fill=\"#fbf3e2\"/><circle class=\"flat\" cx=\"93\" cy=\"-24\" r=\"9\" fill=\"#fbf3e2\"/>"
+    },
+    "numbers": {
+      "7": "<text x=\"0\" y=\"0\" font-size=\"112\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#fbf3e2\">7</text>",
+      "13": "<text x=\"0\" y=\"0\" font-size=\"112\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#fbf3e2\">13</text>",
+      "42": "<text x=\"0\" y=\"0\" font-size=\"112\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#fbf3e2\">42</text>",
+      "88": "<text x=\"0\" y=\"0\" font-size=\"112\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#fbf3e2\">88</text>",
+      "99": "<text x=\"0\" y=\"0\" font-size=\"112\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#fbf3e2\">99</text>"
+    },
+    "platforms": {
+      "1": "<text x=\"0\" y=\"34\" font-size=\"96\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#fbf3e2\">1</text>",
+      "2": "<text x=\"0\" y=\"34\" font-size=\"96\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#fbf3e2\">2</text>",
+      "3": "<text x=\"0\" y=\"34\" font-size=\"96\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#fbf3e2\">3</text>",
+      "4": "<text x=\"0\" y=\"34\" font-size=\"96\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#fbf3e2\">4</text>",
+      "5": "<text x=\"0\" y=\"34\" font-size=\"96\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#fbf3e2\">5</text>"
+    },
+    "caps": {
+      "conductor": "<path d=\"M-36 0Q-40-40 0-42Q40-40 36 0Z\" fill=\"#23202b\"/><rect class=\"flat\" x=\"-36\" y=\"-12\" width=\"72\" height=\"12\" fill=\"#d9b040\"/><path d=\"M-6 0H60Q58 14 30 12H-6Z\" fill=\"#23202b\"/>"
+    }
+  },
+  "items": [
+    {
+      "name": "Hall",
+      "draw": {
+        "svg": "<rect x=\"0\" y=\"0\" width=\"1600\" height=\"900\" rx=\"0\" fill=\"#17404a\"/><circle cx=\"330\" cy=\"150\" r=\"54\" fill=\"#f8ecc4\"/><path d=\"M0 330L120 262L230 326L380 236L520 322L690 250L860 330L1010 246L1180 326L1330 258L1600 330V700H0Z\" fill=\"#1f5560\"/><rect x=\"-10\" y=\"372\" width=\"1620\" height=\"260\" rx=\"0\" fill=\"#4b3547\"/><g class=\"flat\"><path d=\"M60 610V470Q60 420 110 420Q160 420 160 470V610Z\" fill=\"#2b2233\"/><path d=\"M230 610V470Q230 420 280 420Q330 420 330 470V610Z\" fill=\"#e0a84a\"/><path d=\"M400 610V470Q400 420 450 420Q500 420 500 470V610Z\" fill=\"#2b2233\"/><path d=\"M570 610V470Q570 420 620 420Q670 420 670 470V610Z\" fill=\"#8bd0e8\"/><path d=\"M740 610V470Q740 420 790 420Q840 420 840 470V610Z\" fill=\"#2b2233\"/><path d=\"M910 610V470Q910 420 960 420Q1010 420 1010 470V610Z\" fill=\"#e0a84a\"/><path d=\"M1080 610V470Q1080 420 1130 420Q1180 420 1180 470V610Z\" fill=\"#2b2233\"/><path d=\"M1250 610V470Q1250 420 1300 420Q1350 420 1350 470V610Z\" fill=\"#e8455f\"/><path d=\"M1420 610V470Q1420 420 1470 420Q1520 420 1520 470V610Z\" fill=\"#2b2233\"/></g><rect x=\"-10\" y=\"628\" width=\"1620\" height=\"60\" rx=\"0\" fill=\"#2a2630\"/><path class=\"flat\" d=\"M0 652H1600\" fill=\"none\" stroke=\"#8d939f\" stroke-width=\"9\" stroke-linecap=\"round\" />"
+      },
+      "lift": 0
+    },
+    {
+      "name": "Train",
+      "draw": {"group":true},
+      "at": {"x":[[300,1660],[4600,430],[10600,-1700]],"y":650},
+      "waves": [{"on":"y","size":2,"every":260}],
+      "holding": [
+        {
+          "name": "Steam",
+          "draw": {
+            "svg": "<circle class=\"flat\" cx=\"118\" cy=\"-300\" r=\"20\" fill=\"#e6eef0\"/><circle class=\"flat\" cx=\"150\" cy=\"-334\" r=\"30\" fill=\"#e6eef0\"/><circle class=\"flat\" cx=\"204\" cy=\"-360\" r=\"38\" fill=\"#e6eef0\"/><circle class=\"flat\" cx=\"276\" cy=\"-372\" r=\"30\" fill=\"#e6eef0\"/>"
+          },
+          "waves": [{"on":"x","size":10,"every":900}],
+          "lift": 0
+        },
+        {
+          "name": "Engine",
+          "draw": {
+            "svg": "<path d=\"M66-60L-6-8H96V-60Z\" fill=\"#5b616e\"/><rect x=\"56\" y=\"-196\" width=\"300\" height=\"140\" rx=\"24\" fill=\"{color}\"/><path d=\"M96-196V-252H82V-272H146V-252H132V-196Z\" fill=\"{color}\"/><rect x=\"200\" y=\"-226\" width=\"52\" height=\"34\" rx=\"12\" fill=\"#d9b040\"/><rect x=\"338\" y=\"-262\" width=\"150\" height=\"210\" rx=\"8\" fill=\"{color}\"/><rect x=\"326\" y=\"-280\" width=\"176\" height=\"24\" rx=\"6\" fill=\"#3b3748\"/><rect class=\"flat\" x=\"366\" y=\"-236\" width=\"92\" height=\"74\" fill=\"#cfe5ee\"/><rect x=\"48\" y=\"-64\" width=\"446\" height=\"24\" rx=\"0\" fill=\"#3b3748\"/><circle cx=\"50\" cy=\"-150\" r=\"20\" fill=\"#fff3b8\"/><circle cx=\"136\" cy=\"-38\" r=\"38\" fill=\"#17151b\"/><circle class=\"flat\" cx=\"136\" cy=\"-38\" r=\"16\" fill=\"#c9ced8\"/><circle cx=\"238\" cy=\"-38\" r=\"38\" fill=\"#17151b\"/><circle class=\"flat\" cx=\"238\" cy=\"-38\" r=\"16\" fill=\"#c9ced8\"/><circle cx=\"420\" cy=\"-30\" r=\"30\" fill=\"#17151b\"/><circle class=\"flat\" cx=\"420\" cy=\"-30\" r=\"13\" fill=\"#c9ced8\"/>"
+          },
+          "color": {"fact":"engineColor"}
+        },
+        {"name":"Engine number","draw":{"part":"numbers","value":{"fact":"engineNumber"}},"at":{"x":196,"y":-88},"lift":0},
+        {
+          "name": "Flat wagon",
+          "draw": {
+            "svg": "<rect x=\"530\" y=\"-62\" width=\"440\" height=\"26\" rx=\"0\" fill=\"#6b5a4a\"/><circle cx=\"610\" cy=\"-28\" r=\"28\" fill=\"#17151b\"/><circle class=\"flat\" cx=\"610\" cy=\"-28\" r=\"12\" fill=\"#c9ced8\"/><circle cx=\"890\" cy=\"-28\" r=\"28\" fill=\"#17151b\"/><circle class=\"flat\" cx=\"890\" cy=\"-28\" r=\"12\" fill=\"#c9ced8\"/><rect x=\"484\" y=\"-46\" width=\"60\" height=\"10\" rx=\"0\" fill=\"#3b3748\"/>"
+          }
+        },
+        {"name":"Cargo","draw":{"part":"cargo","value":{"fact":"cargo"}},"at":{"x":750,"y":-62}},
+        {
+          "name": "Last wagon",
+          "draw": {
+            "svg": "<rect x=\"960\" y=\"-46\" width=\"60\" height=\"10\" rx=\"0\" fill=\"#3b3748\"/><rect x=\"1010\" y=\"-250\" width=\"400\" height=\"206\" rx=\"8\" fill=\"{color}\"/><rect x=\"998\" y=\"-268\" width=\"424\" height=\"24\" rx=\"6\" fill=\"#3b3748\"/><rect x=\"1150\" y=\"-226\" width=\"120\" height=\"176\" rx=\"4\" fill=\"#fbf3e2\"/><path class=\"flat\" d=\"M1150-226L1270-50M1270-226L1150-50\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"6\" stroke-linecap=\"round\" /><circle cx=\"1090\" cy=\"-28\" r=\"28\" fill=\"#17151b\"/><circle class=\"flat\" cx=\"1090\" cy=\"-28\" r=\"12\" fill=\"#c9ced8\"/><circle cx=\"1330\" cy=\"-28\" r=\"28\" fill=\"#17151b\"/><circle class=\"flat\" cx=\"1330\" cy=\"-28\" r=\"12\" fill=\"#c9ced8\"/>"
+          },
+          "color": {"fact":"wagonColor"}
+        }
+      ]
+    },
+    {
+      "name": "Floor",
+      "draw": {
+        "svg": "<rect x=\"-10\" y=\"684\" width=\"1620\" height=\"230\" rx=\"0\" fill=\"#8b7f86\"/><rect class=\"flat\" x=\"0\" y=\"692\" width=\"1600\" height=\"16\" fill=\"#e9c94a\"/><path class=\"flat\" d=\"M0 770H1600M0 846H1600M160 708L90 900M420 708L380 900M680 708L670 900M940 708L950 900M1200 708L1240 900M1460 708L1530 900\" stroke=\"#7a6e76\" stroke-width=\"5\"/>"
+      },
+      "lift": 0
+    },
+    {
+      "name": "Roof",
+      "draw": {
+        "svg": "<path d=\"M-10 0H1610V120Q1200 66 800 66Q400 66-10 120Z\" fill=\"#0d2b33\"/><path class=\"flat\" d=\"M0 128Q400 76 800 76Q1200 76 1600 128\" fill=\"none\" stroke=\"#5d8a8f\" stroke-width=\"8\" stroke-linecap=\"round\" /><g class=\"flat\" stroke=\"#5d8a8f\" stroke-width=\"6\"><path d=\"M200 0V94M500 0V76M1100 0V76M1400 0V94\"/></g>"
+      },
+      "lift": 0
+    },
+    {
+      "name": "Left lamp",
+      "draw": {
+        "svg": "<path class=\"flat\" d=\"M0-190V-40\" fill=\"none\" stroke=\"#5d8a8f\" stroke-width=\"7\" stroke-linecap=\"round\" /><path d=\"M-44 0Q-40-42 0-44Q40-42 44 0Z\" fill=\"#d9b040\"/>"
+      },
+      "at": {"x":420,"y":262},
+      "waves": [{"on":"turn","size":1.5,"every":3700}],
+      "holding": [{"name":"Light","draw":{"svg":"<path class=\"flat\" d=\"M-40 0H40L170 560H-170Z\" fill=\"#fff2b0\" opacity=\"0.1\"/>"},"lift":0}]
+    },
+    {
+      "name": "Right lamp",
+      "draw": {
+        "svg": "<path class=\"flat\" d=\"M0-190V-40\" fill=\"none\" stroke=\"#5d8a8f\" stroke-width=\"7\" stroke-linecap=\"round\" /><path d=\"M-44 0Q-40-42 0-44Q40-42 44 0Z\" fill=\"#d9b040\"/>"
+      },
+      "at": {"x":1330,"y":262},
+      "waves": [{"on":"turn","size":1.5,"every":4300}],
+      "holding": [{"name":"Light","draw":{"svg":"<path class=\"flat\" d=\"M-40 0H40L170 560H-170Z\" fill=\"#fff2b0\" opacity=\"0.1\"/>"},"lift":0}]
+    },
+    {
+      "name": "Clock",
+      "draw": {"svg":"<path class=\"flat\" d=\"M0-150V-60\" fill=\"none\" stroke=\"#5d8a8f\" stroke-width=\"9\" stroke-linecap=\"round\" />"},
+      "at": {"x":760,"y":196},
+      "holding": [{"name":"Clock face","draw":{"part":"clock","value":{"fact":"clock"}},"at":{"scale":1.2}}]
+    },
+    {
+      "name": "Platform sign",
+      "draw": {
+        "svg": "<path class=\"flat\" d=\"M-60-120V-60M60-120V-60\" fill=\"none\" stroke=\"#5d8a8f\" stroke-width=\"8\" stroke-linecap=\"round\" /><rect x=\"-104\" y=\"-74\" width=\"208\" height=\"148\" rx=\"12\" fill=\"#2c3f7a\"/>"
+      },
+      "at": {"x":1070,"y":190},
+      "holding": [{"name":"Platform number","draw":{"part":"platforms","value":{"fact":"platformNumber"}},"lift":0}]
+    },
+    {
+      "name": "Cat",
+      "draw": {
+        "svg": "<path class=\"flat\" d=\"M-34-22Q-70-30-62-66\" fill=\"none\" stroke=\"#23202b\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M-36-34Q0-44 30-36L34-56L42-48H54L62-56V-28Q56-18 36-18V0H26V-14H-20V0H-30V-16Q-40-22-36-34Z\" fill=\"#23202b\"/><circle class=\"flat\" cx=\"50\" cy=\"-38\" r=\"3\" fill=\"#f7d021\"/>"
+      },
+      "flip": true,
+      "at": {"x":[[900,1700],[16500,-120]],"y":742},
+      "waves": [{"on":"y","size":3,"every":420}]
+    },
+    {
+      "name": "Poster stand",
+      "draw": {
+        "svg": "<path d=\"M-84 100H-66V292H-84ZM66 100H84V292H66Z\" fill=\"#3b3748\"/><rect x=\"-104\" y=\"-128\" width=\"208\" height=\"256\" rx=\"4\" fill=\"#d9b040\"/>"
+      },
+      "at": {"x":150,"y":520},
+      "holding": [{"name":"Poster","draw":{"part":"posters","value":{"fact":"poster"}},"lift":0}]
+    },
+    {
+      "name": "Snack machine",
+      "draw": {
+        "svg": "<rect x=\"-84\" y=\"-318\" width=\"168\" height=\"318\" rx=\"10\" fill=\"{color}\"/><g class=\"flat\"><rect x=\"-64\" y=\"-256\" width=\"96\" height=\"150\" rx=\"0\" fill=\"#20303a\"/><rect x=\"-56\" y=\"-246\" width=\"20\" height=\"28\" rx=\"0\" fill=\"#f7d021\"/><rect x=\"-28\" y=\"-246\" width=\"20\" height=\"28\" rx=\"0\" fill=\"#e8455f\"/><rect x=\"0\" y=\"-246\" width=\"20\" height=\"28\" rx=\"0\" fill=\"#8bd0e8\"/><rect x=\"-56\" y=\"-198\" width=\"20\" height=\"28\" rx=\"0\" fill=\"#3fae9b\"/><rect x=\"-28\" y=\"-198\" width=\"20\" height=\"28\" rx=\"0\" fill=\"#f7a8c9\"/><rect x=\"0\" y=\"-198\" width=\"20\" height=\"28\" rx=\"0\" fill=\"#f0851b\"/><rect x=\"-56\" y=\"-150\" width=\"20\" height=\"28\" rx=\"0\" fill=\"#fbf3e2\"/><rect x=\"-28\" y=\"-150\" width=\"20\" height=\"28\" rx=\"0\" fill=\"#6a5fa8\"/><rect x=\"0\" y=\"-150\" width=\"20\" height=\"28\" rx=\"0\" fill=\"#f7d021\"/><rect x=\"44\" y=\"-236\" width=\"24\" height=\"60\" rx=\"0\" fill=\"#fbf3e2\"/><rect x=\"-64\" y=\"-76\" width=\"96\" height=\"38\" rx=\"0\" fill=\"#20303a\"/></g><rect x=\"-70\" y=\"-306\" width=\"140\" height=\"36\" rx=\"4\" fill=\"#fbf3e2\"/><text class=\"flat\" x=\"0\" y=\"-279\" font-size=\"27\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#17151b\" style=\"stroke:none\">SNACKS</text>"
+      },
+      "color": {"fact":"machineColor"},
+      "at": {"x":1300,"y":800}
+    },
+    {
+      "name": "Bench",
+      "draw": {
+        "svg": "<rect x=\"-190\" y=\"-150\" width=\"380\" height=\"36\" rx=\"6\" fill=\"{color}\"/><rect x=\"-190\" y=\"-104\" width=\"380\" height=\"36\" rx=\"6\" fill=\"{color}\"/><rect x=\"-200\" y=\"-58\" width=\"400\" height=\"24\" rx=\"6\" fill=\"{color}\"/><path d=\"M-168-150H-150V0H-168ZM150-150H168V0H150Z\" fill=\"#3b3748\"/>"
+      },
+      "color": {"fact":"benchColor"},
+      "at": {"x":450,"y":810}
+    },
+    {
+      "name": "Passenger",
+      "draw": {
+        "svg": "<rect x=\"-40\" y=\"-6\" width=\"26\" height=\"58\" rx=\"6\" fill=\"#4a4356\"/><rect x=\"14\" y=\"-6\" width=\"26\" height=\"58\" rx=\"6\" fill=\"#4a4356\"/><path d=\"M-58 12L-46-108Q0-128 46-108L58 12Z\" fill=\"#cfc6b8\"/>"
+      },
+      "at": {"x":450,"y":[[12000,756],[12180,716],[12400,756]]},
+      "holding": [
+        {
+          "name": "Passenger's head",
+          "draw": {"part":"heads","value":{"fact":"passengerAnimal"}},
+          "flip": true,
+          "at": {"y":-146,"scale":0.9},
+          "waves": [{"on":"y","size":2,"every":2600}]
+        },
+        {
+          "name": "Scarf",
+          "draw": {
+            "svg": "<path d=\"M-46-118Q0-92 46-118L50-88Q0-58-50-88Z\" fill=\"{color}\"/><path d=\"M10-84L44-86L50-14L18-12Z\" fill=\"{color}\"/>"
+          },
+          "color": {"fact":"scarfColor"},
+          "lift": 4
+        },
+        {"name":"Pastime","draw":{"part":"pastimes","value":{"fact":"passengerDoing"}},"show":[[0,12000]],"lift":4},
+        {
+          "name": "Startled",
+          "draw": {"svg":"<text x=\"0\" y=\"0\" font-size=\"96\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#fbf3e2\">!</text>"},
+          "at": {"x":-84,"y":-170},
+          "show": [[12000,20001]],
+          "lift": 0
+        }
+      ]
+    },
+    {
+      "name": "Luggage cart",
+      "draw": {
+        "svg": "<path class=\"flat\" d=\"M-150-60L-196-190\" fill=\"none\" stroke=\"#5b616e\" stroke-width=\"12\" stroke-linecap=\"round\" /><rect x=\"-160\" y=\"-62\" width=\"330\" height=\"30\" rx=\"5\" fill=\"{color}\"/><circle cx=\"-104\" cy=\"-24\" r=\"24\" fill=\"#17151b\"/><circle class=\"flat\" cx=\"-104\" cy=\"-24\" r=\"10\" fill=\"#c9ced8\"/><circle cx=\"114\" cy=\"-24\" r=\"24\" fill=\"#17151b\"/><circle class=\"flat\" cx=\"114\" cy=\"-24\" r=\"10\" fill=\"#c9ced8\"/>"
+      },
+      "color": {"fact":"cartColor"},
+      "at": {"x":770,"y":822},
+      "holding": [
+        {"name":"Suitcases","draw":{"part":"suitcases","value":{"fact":"suitcases"}},"at":{"x":-72,"y":-62},"lift":4},
+        {
+          "name": "Crate",
+          "draw": {
+            "svg": "<rect x=\"-46\" y=\"-52\" width=\"92\" height=\"52\" rx=\"3\" fill=\"#cf9a55\"/><path class=\"flat\" d=\"M-46-26H46\" fill=\"none\" stroke=\"#17151b\" stroke-width=\"4\" stroke-linecap=\"round\" />"
+          },
+          "at": {"x":92,"y":-62},
+          "lift": 4
+        },
+        {
+          "name": "Treasure on the cart",
+          "draw": {"part":"treasures","value":{"fact":"treasure"}},
+          "at": {"x":92,"y":-158},
+          "show": [[0,11700]],
+          "lift": 4
+        }
+      ]
+    },
+    {
+      "name": "Conductor",
+      "draw": {
+        "animal": {"fact":"conductorAnimal"},
+        "coat": {"fact":"conductorCoat"},
+        "hat": {"part":"caps","value":"conductor","color":"#23202b"},
+        "walk": [[9700,11200]]
+      },
+      "at": {"x":[[9700,1080],[11200,1400]],"y":822},
+      "holding": [
+        {
+          "name": "In the conductor's hand",
+          "draw": {"part":"holding","value":{"fact":"conductorHolding"}},
+          "at": {"x":66,"y":-120},
+          "waves": [{"on":"turn","size":5,"every":1900}],
+          "lift": 5
+        },
+        {
+          "name": "Surprised",
+          "draw": {"svg":"<text x=\"0\" y=\"0\" font-size=\"88\" font-weight=\"900\" text-anchor=\"middle\" fill=\"#fbf3e2\">!</text>"},
+          "at": {"x":-70,"y":-290},
+          "show": [[9400,11200]],
+          "lift": 0
+        }
+      ]
+    },
+    {
+      "name": "Decoy in the air",
+      "draw": {"part":"decoys","value":{"fact":"decoy"}},
+      "at": {"x":[[8200,330],[9500,1520]],"y":[[8200,690],[8850,330],[9500,832]],"turn":[[8200,0],[9500,720]]},
+      "show": [[8200,20001]]
+    },
+    {
+      "name": "Thief on foot",
+      "draw": {
+        "animal": {"fact":"thiefAnimal"},
+        "coat": {"fact":"thiefCoat"},
+        "hat": {"part":"hats","value":{"fact":"thiefHat"},"color":{"fact":"thiefHatColor"}},
+        "walk": [[5600,7600],[9700,11300],[12600,13500]]
+      },
+      "at": {
+        "x": [[5600,-140],[7600,262],[9700,262],[11300,940],[12600,940],[13500,980],[13800,980],[14300,1000]],
+        "y": [[13800,846],[14050,740],[14300,800]]
+      },
+      "show": [[5600,14300]],
+      "holding": [
+        {"name":"Decoy in hand","draw":{"part":"decoys","value":{"fact":"decoy"}},"at":{"x":72,"y":-140},"show":[[0,8200]],"lift":5},
+        {
+          "name": "Treasure in hand",
+          "draw": {"part":"treasures","value":{"fact":"treasure"}},
+          "at": {"x":-66,"y":-132,"turn":-10},
+          "show": [[11700,20001]],
+          "lift": 5
+        }
+      ]
+    },
+    {
+      "name": "Escape",
+      "draw": {"group":true},
+      "at": {"x":[[12000,-320],[13500,1000],[14700,1000],[18800,2000]],"y":872},
+      "waves": [{"on":"y","size":2.5,"every":300}],
+      "mirror": {"fact":"escapeSide","is":"left","about":1000},
+      "holding": [
+        {
+          "name": "Thief riding",
+          "draw": {
+            "animal": {"fact":"thiefAnimal"},
+            "coat": {"fact":"thiefCoat"},
+            "hat": {"part":"hats","value":{"fact":"thiefHat"},"color":{"fact":"thiefHatColor"}}
+          },
+          "at": {"y":-58,"scale":0.96},
+          "show": [[14300,20001]],
+          "holding": [
+            {
+              "name": "Treasure on the ride",
+              "draw": {"part":"treasures","value":{"fact":"treasure"}},
+              "at": {"x":-66,"y":-150,"turn":-10},
+              "lift": 5
+            }
+          ]
+        },
+        {"name":"Ride","draw":{"part":"rides","value":{"fact":"escape"}},"color":{"fact":"escapeColor"}}
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decide, evolve, PHASE_MS, type Room, type RoomEvent } from "../src/index.ts";
+import { dealCase, decide, evolve, PHASE_MS, STREET, viewFor, type Room, type RoomEvent } from "../src/index.ts";
 import { apply, endPhase, lobby, started } from "./helpers.ts";
 
 const reporting = (count = 6) => endPhase(endPhase(started(count)));
@@ -8,7 +8,7 @@ const reporting = (count = 6) => endPhase(endPhase(started(count)));
 function answer(room: Room, wrong: number): Room {
   const { questions, truth } = room.dealt!;
   questions.forEach(({ fact, options }, index) => {
-    const option = index < wrong ? options.find((o) => o !== truth[fact])! : truth[fact];
+    const option = index < wrong ? options.find((o) => o !== truth[fact])! : truth[fact]!;
     for (const playerId of room.roundPlayers) {
       room = apply(room, { type: "pick", playerId, fact, option }, room.startedAt!);
     }
@@ -89,6 +89,17 @@ describe("a round", () => {
   it("can be played again with a new case", () => {
     const again = apply(endPhase(endPhase(reporting())), { type: "start", playerId: "p3", seed: "other" }, 9);
     expect(again).toMatchObject({ phase: "role", round: 2, picks: {}, accusations: {}, result: null });
+    expect(again.dealt!.truth.location).not.toBe(reporting().dealt!.truth.location);
+  });
+  it("still plays rounds from before there were locations, which were all on the street", () => {
+    const old = structuredClone(started(6));
+    old.dealt = dealCase("old", old.roundPlayers, { at: STREET });
+    delete old.dealt.truth.location;
+    const done = endPhase(endPhase(endPhase(endPhase(old))));
+    expect(viewFor(done, { kind: "player", id: "p1" }).replay!.truth).toHaveProperty("getaway");
+    for (const seed of ["a", "b", "c", "d"]) {
+      expect(apply(done, { type: "start", playerId: "p1", seed }, 9).dealt!.truth.location).not.toBe(STREET);
+    }
   });
 });
 
