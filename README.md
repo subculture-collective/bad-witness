@@ -24,14 +24,16 @@ DATABASE_URL=postgres://postgres:dev@127.0.0.1:55439/postgres pnpm start
 pnpm dev:web   # in a second terminal, then open http://127.0.0.1:5195
 ```
 
-`http://127.0.0.1:5195/art.html` shows every drawing. Add `?seed=anything&t=7400`
-to see one moment of a crime, in milliseconds.
+`http://127.0.0.1:5195/art.html` shows every drawing. Add
+`?at=platform&seed=anything&t=7400` to see one moment of a crime, in milliseconds,
+and `&set={"clock":"3 o'clock"}` to choose what happened.
 
 ## Check it
 
 ```sh
 pnpm exec playwright install --only-shell chromium   # once
 pnpm verify   # types, unit and server tests, then browsers play whole rounds
+              # and measure whether every fact can be seen
 ```
 
 The server and browser tests need the database above. `SHOTS=/some/folder pnpm
@@ -41,14 +43,17 @@ test:e2e` keeps a picture of every screen.
 
 | Folder | What it holds |
 |---|---|
-| `packages/game` | Scene facts, who sees what, the round rules. No input or output. |
+| `packages/game` | Locations and their facts, who sees what, the round rules. No input or output. |
 | `server` | WebSocket server and the PostgreSQL journal for each room |
 | `web` | Player screens, the OBS page, the jury page and the drawings |
 | `e2e` | Whole rounds in real browsers, with and without a jury |
 | `deploy` | How the public site runs on Almaz |
 
-To add something people can be asked about, add it to
-`packages/game/src/facts.ts` and draw it in `web/src/art`.
+A crime happens at a location. The street is code: its facts are in
+`packages/game/src/facts.ts` and its drawings in `web/src/art/Street.tsx`. Every
+other location is one file in `packages/game/src/locations`, described by the types in
+`packages/game/src/locations.ts` and listed there. `pnpm verify` says what is
+missing from it and which answers people could not tell apart.
 
 ## Twitch login
 

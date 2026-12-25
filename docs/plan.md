@@ -1,7 +1,7 @@
 # Bad Witness: build plan
 
-Status, 2026-12-24: the first version is live and the viewer jury is built. Nobody
-has played it with six people yet. The owner chose to build on as if that test had
+Status, 2026-12-24: the first version is live, with the viewer jury and a second
+location. Nobody has played it with six people yet. The owner chose to build on as if that test had
 gone well, so rules marked *tune* are still untested starting values.
 
 ## Goal
@@ -21,6 +21,25 @@ is honest and partly wrong.
 | Accuse | 45 s | Everyone votes for the accomplice. |
 | Jury | 30 s | Only with a jury open: viewers finish voting. |
 | Replay | open | The true crime plays beside each player's version. |
+
+### Locations
+
+The street is the first. The night platform is the second. A round never happens
+where the last one did, so nobody watches knowing the questions of a minute ago.
+
+- **A location is a file** in `packages/game/src/locations`: its facts, its
+  drawings and a list of items from back to front with how each one moves. One
+  renderer draws them all. The street came first and is still code.
+- **Two checks run on every location.** One reads the file: at least 20 facts,
+  every answer has a drawing, no question gives another answer away. The other
+  compares pictures: swapping one answer for another must change at least 100
+  square points on a 667 by 375 phone for 3 seconds, and 2,000 point-seconds in
+  all (*tune*). The hands of the street's clock, the smallest thing asked about, just
+  pass.
+- **A location in use cannot be removed or have facts renamed** for 7 days, because
+  rooms are rebuilt from their events. Changing how it looks is safe.
+- Results record the location, so an answer that is always right can be found and
+  replaced.
 
 ### Scenes and variations
 
@@ -174,7 +193,7 @@ In order:
 1. **Viewer jury.** Built, see above.
 2. **Twitch login.** Built and tested against a fake Twitch. Needs: a registered
    Twitch application, see the README.
-3. **More scenes and a scene editor.** First an internal editor for adding parts
+3. **More scenes and a scene editor.** The night platform is built. First an internal editor for adding parts
    and locations without code. Opening it to players needs review and reporting
    tools for what they upload.
 4. **Built-in voice.** Only if joining a Discord call proves to be an obstacle.

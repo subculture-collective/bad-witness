@@ -12,8 +12,11 @@ commands. `pnpm verify` must pass before a pull request.
 - **The OBS page never shows the room code while a jury is open,** and all viewers
   get the same version of the crime. [docs/plan.md](docs/plan.md) says why.
 - **Every fact must be visible** on a phone, in both orientations.
+  `e2e/visible.test.ts` measures it. When it fails, make the drawing larger or show
+  it for longer; do not lower the numbers.
 - **The journal is permanent.** `evolve` has to keep reading every event type
-  already stored, because rooms are rebuilt from their events.
+  already stored, because rooms are rebuilt from their events. The same goes for the
+  IDs of locations and facts.
 - Check drawings by looking at them (`/art.html`), not only with tests.
 - fast-check 5's `assert` returns a promise. Await it, or a failing property can
   be reported on the wrong test.

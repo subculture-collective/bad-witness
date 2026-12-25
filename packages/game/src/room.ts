@@ -1,5 +1,6 @@
 import { dealCase, JURY, MAX_PLAYERS, MIN_PLAYERS, type Case } from "./case.ts";
 import type { FactId } from "./facts.ts";
+import { STREET } from "./locations.ts";
 import type { JuryBallot, JuryRule } from "./jury.ts";
 
 export type Phase = "lobby" | "role" | "watch" | "report" | "accuse" | "jury" | "replay";
@@ -113,7 +114,10 @@ export function decide(room: Room, command: Command, now: number): RoomEvent[] {
         throw new RuleError("TOO_FEW_PLAYERS", `You need at least ${MIN_PLAYERS} players.`);
       }
       const playerIds = room.players.map((p) => p.id);
-      const dealt = dealCase(command.seed, playerIds, room.juryCode !== null);
+      const dealt = dealCase(command.seed, playerIds, {
+        jury: room.juryCode !== null,
+        notAt: room.dealt ? room.dealt.truth.location ?? STREET : undefined,
+      });
       return [{ type: "round.started", dealt, playerIds, at: now, deadline: now + PHASE_MS.role }];
     }
     case "pick": {

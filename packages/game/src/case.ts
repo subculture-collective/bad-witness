@@ -1,4 +1,5 @@
-import { FACT_IDS, factOf, type FactId, type Scene } from "./facts.ts";
+import type { FactId, Facts, Scene } from "./facts.ts";
+import { factsAt, LOCATIONS } from "./locations.ts";
 import { createRng, type Rng } from "./rng.ts";
 
 export const MIN_PLAYERS = 4;
@@ -32,7 +33,15 @@ export function maxMisled(voterCount: number): number {
   return Math.floor((voterCount - 2) / 2);
 }
 
-export function dealCase(seed: string, playerIds: readonly string[], jury = false): Case {
+export type DealOptions = {
+  jury?: boolean;
+  /** Where the last crime happened. The next one happens somewhere else. */
+  notAt?: string | undefined;
+  /** Forces one location. */
+  at?: string | undefined;
+};
+
+export function dealCase(seed: string, playerIds: readonly string[], { jury = false, notAt, at }: DealOptions = {}): Case {
   const count = playerIds.length;
   if (count < MIN_PLAYERS || count > MAX_PLAYERS) {
     throw new Error(`A round needs ${MIN_PLAYERS} to ${MAX_PLAYERS} players, got ${count}`);
@@ -40,15 +49,17 @@ export function dealCase(seed: string, playerIds: readonly string[], jury = fals
   if (new Set(playerIds).size !== count) throw new Error("Player ids must be unique");
 
   const rng = createRng(seed);
-  const truth = buildScene(rng);
+  const location = at ?? rng.pick(LOCATIONS.filter((id) => id !== notAt));
+  const facts = factsAt(location);
+  const truth = buildScene(rng, location, facts);
   const accomplice = rng.pick(playerIds);
   const voters = jury ? [...playerIds, JURY] : playerIds;
   const innocents = voters.filter((id) => id !== accomplice);
-  const asked = pickFacts(rng);
+  const asked = pickFacts(rng, facts);
   const contested = rng.shuffle(asked).slice(0, CONTESTED_COUNT);
-  const falseVersions = pickFalseVersions(rng, truth, contested);
+  const falseVersions = pickFalseVersions(rng, facts, truth, contested);
   const altered = dealAlterations(rng, voters, innocents, contested);
-  const questions = asked.map((fact) => buildQuestion(rng, truth, falseVersions, fact));
+  const questions = asked.map((fact) => buildQuestion(rng, facts, truth, falseVersions, fact));
   return { truth, accomplice, questions, falseVersions, altered };
 }
 
@@ -61,11 +72,10 @@ export function sceneFor(dealt: Case, playerId: string): Scene {
   return scene;
 }
 
-function buildScene(rng: Rng): Scene {
-  const scene = {} as Scene;
+function buildScene(rng: Rng, location: string, facts: Facts): Scene {
+  const scene: Scene = { location };
   const used = new Map<string, Set<string>>();
-  for (const id of FACT_IDS) {
-    const { values, distinct } = factOf(id);
+  for (const [id, { values, distinct }] of Object.entries(facts)) {
     const taken = distinct ? (used.get(distinct) ?? new Set<string>()) : new Set<string>();
     const value = rng.pick(values.filter((v) => !taken.has(v)));
     scene[id] = value;
@@ -74,11 +84,10 @@ function buildScene(rng: Rng): Scene {
   return scene;
 }
 
-function pickFacts(rng: Rng): FactId[] {
+function pickFacts(rng: Rng, facts: Facts): FactId[] {
   const perSubject = new Map<string, number>();
   const picked: FactId[] = [];
-  for (const id of rng.shuffle(FACT_IDS)) {
-    const { subject } = factOf(id);
+  for (const [id, { subject }] of rng.shuffle(Object.entries(facts))) {
     const used = perSubject.get(subject) ?? 0;
     if (used >= MAX_PER_SUBJECT) continue;
     perSubject.set(subject, used + 1);
@@ -88,14 +97,14 @@ function pickFacts(rng: Rng): FactId[] {
   throw new Error("Not enough facts to fill a report");
 }
 
-function pickFalseVersions(rng: Rng, truth: Scene, contested: readonly FactId[]): Partial<Record<FactId, string>> {
+function pickFalseVersions(rng: Rng, facts: Facts, truth: Scene, contested: readonly FactId[]): Partial<Record<FactId, string>> {
   const out: Partial<Record<FactId, string>> = {};
   for (const id of contested) {
-    const { values, distinct } = factOf(id);
+    const { values, distinct } = facts[id]!;
     const taken = new Set([truth[id]]);
     if (distinct) {
-      for (const other of FACT_IDS) {
-        if (factOf(other).distinct !== distinct) continue;
+      for (const [other, definition] of Object.entries(facts)) {
+        if (definition.distinct !== distinct) continue;
         taken.add(truth[other]);
         const otherFalse = out[other];
         if (otherFalse) taken.add(otherFalse);
@@ -132,10 +141,10 @@ function dealAlterations(
   return altered;
 }
 
-function buildQuestion(rng: Rng, truth: Scene, falseVersions: Partial<Record<FactId, string>>, fact: FactId): Question {
-  const { question, values } = factOf(fact);
+function buildQuestion(rng: Rng, facts: Facts, truth: Scene, falseVersions: Partial<Record<FactId, string>>, fact: FactId): Question {
+  const { question, values } = facts[fact]!;
   const falseValue = falseVersions[fact];
-  const required = falseValue ? [truth[fact], falseValue] : [truth[fact]];
+  const required = falseValue ? [truth[fact]!, falseValue] : [truth[fact]!];
   const fillers = rng.shuffle(values.filter((v) => !required.includes(v)));
   const options = rng.shuffle([...required, ...fillers].slice(0, MAX_OPTIONS));
   return { fact, text: question, options };
